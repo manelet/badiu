@@ -30,7 +30,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 
 ## Constraints
 
-- Expo SDK 58 (`~58.1.5`, React Native 0.88.2, React 19.3.0), TanStack Query 5, PocketBase 0.40.6.
+- Expo SDK 58 (`~58.1.5`, React Native 0.88.2, React 19.3.0), TanStack Query 5, PocketBase 0.43.3.
 - PocketBase is pre-1.0 and its documentation does not recommend it for critical production apps. This is acceptable for a private app. The version is pinned and backups run daily.
 - Open-Meteo's free service is only for non-commercial apps without subscriptions or advertisements: under 10,000 calls a day, attribution required (CC BY 4.0).
 - The server runs on the owner's Coolify, as one container with one persistent volume. Rolling updates are off, because two containers must not use the same SQLite files.
