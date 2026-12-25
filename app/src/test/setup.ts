@@ -7,8 +7,18 @@ jest.mock("expo-secure-store", () => ({
   deleteItemAsync: async (key: string) => void mockKeychain.delete(key),
 }));
 
-jest.mock("expo-localization", () => ({ getLocales: () => [{ languageCode: "ca", languageTag: "ca-ES" }] }));
+jest.mock("expo-localization", () => ({
+  getLocales: () => [{ languageCode: "ca", languageTag: "ca-ES" }],
+  getCalendars: () => [{ timeZone: "Europe/Madrid" }],
+}));
 
 beforeEach(() => mockKeychain.clear());
 
 jest.mock("expo-network", () => ({ addNetworkStateListener: () => ({ remove() {} }) }));
+
+jest.mock("expo-location", () => ({
+  Accuracy: { Balanced: 3 },
+  requestForegroundPermissionsAsync: jest.fn(),
+  getCurrentPositionAsync: jest.fn(),
+  reverseGeocodeAsync: jest.fn(),
+}));

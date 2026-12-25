@@ -48,4 +48,7 @@ export function list(items: object[]) {
   return { page: 1, perPage: 500, totalItems: -1, totalPages: -1, items };
 }
 
+// Tests must not wait between attempts, and an old request must not reach the next test.
+const { queries, ...defaults } = queryClient.getDefaultOptions();
+queryClient.setDefaultOptions({ ...defaults, queries: { ...queries, retryDelay: 0 } });
 afterEach(() => queryClient.clear());

@@ -1,8 +1,9 @@
-import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { act, screen } from "expo-router/testing-library";
 import * as SecureStore from "expo-secure-store";
 
 import { pb } from "@/lib/pocketbase";
 import { queryClient } from "@/lib/queryClient";
+import { press, saveSession, start, type } from "@/test/app";
 import { fakeServer, list, token, user } from "@/test/server";
 
 const REFRESH = "POST /api/collections/users/auth-refresh";
@@ -11,22 +12,6 @@ const SIGN_UP = "POST /api/collections/users/records";
 const GARDENS = "GET /api/collections/gardens/records";
 
 const gardens = () => ({ body: list([]) });
-
-async function saveSession(value = token()) {
-  await SecureStore.setItemAsync("pb_auth", JSON.stringify({ token: value, record: user }));
-}
-
-async function start() {
-  await renderRouter("./src/app");
-}
-
-async function type(label: string, text: string) {
-  await fireEvent.changeText(screen.getByLabelText(label), text);
-}
-
-async function press(name: string) {
-  await fireEvent.press(screen.getByRole("button", { name }));
-}
 
 it("shows sign-in when there is no saved session", async () => {
   fakeServer();
@@ -93,7 +78,7 @@ it("signs in with email and password and saves the session", async () => {
   await press("Entra");
   expect(await screen.findByText("El meu badiu")).toBeOnTheScreen();
   expect(requests[0].body).toMatchObject({ identity: "a@x.test", password: "secret-password" });
-  await waitFor(async () => expect(await SecureStore.getItemAsync("pb_auth")).toContain(user.id));
+  expect(await SecureStore.getItemAsync("pb_auth")).toContain(user.id);
 });
 
 it("shows a message when the password is wrong", async () => {
@@ -171,5 +156,5 @@ it("signs out and removes the saved session", async () => {
   await screen.findByText("El meu badiu");
   await press("Tanca la sessió");
   expect(await screen.findByRole("button", { name: "Entra" })).toBeOnTheScreen();
-  await waitFor(async () => expect(await SecureStore.getItemAsync("pb_auth")).toBeFalsy());
+  expect(await SecureStore.getItemAsync("pb_auth")).toBeFalsy();
 });
