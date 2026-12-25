@@ -20,6 +20,11 @@ export function PhotoImage({ photo, label }: { photo: PlantPhoto; label: string 
   );
 }
 
+/** A photo that is still only on this phone. */
+export function LocalPhoto({ uri, label }: { uri: string; label: string }) {
+  return <Image accessible accessibilityLabel={label} contentFit="cover" source={{ uri }} style={styles.large} />;
+}
+
 /** A small square photo, or a plant pot when there is none. */
 export function Thumbnail({ photo, size = 56 }: { photo: PlantPhoto | null; size?: number }) {
   const colors = useColors();

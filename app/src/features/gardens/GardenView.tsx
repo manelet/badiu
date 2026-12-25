@@ -36,7 +36,7 @@ export function GardenView({ gardenId }: { gardenId: string }) {
       ))}
       <Button
         title={t("addPlant")}
-        onPress={() => router.push({ pathname: "/plants/new", params: { gardenId } })}
+        onPress={() => router.push({ pathname: "/plants/from-photo", params: { gardenId } })}
       />
       <Button
         kind="plain"

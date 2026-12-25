@@ -1,6 +1,6 @@
 import { queryClient } from "@/lib/queryClient";
 
-type Answer = { status?: number; body?: unknown } | "offline";
+type Answer = { status?: number; body?: unknown } | "offline" | "no answer";
 export type FakeRequest = { method: string; path: string; query: URLSearchParams; body: any; headers: Headers };
 type Handler = (request: FakeRequest) => Answer | Promise<Answer>;
 
@@ -21,6 +21,11 @@ export function fakeServer(routes: Record<string, Handler> = {}) {
     if (!handler) throw new Error(`The test has no answer for ${request.method} ${request.path}`);
     const answer = await handler(request);
     if (answer === "offline") throw new TypeError("Network request failed");
+    if (answer === "no answer") {
+      return new Promise<Response>((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+      });
+    }
     const { status = 200, body = {} } = answer;
     return new Response(status === 204 ? null : JSON.stringify(body), {
       status,

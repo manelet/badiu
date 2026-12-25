@@ -16,13 +16,14 @@ export class OfflineError extends CodedError {
   }
 }
 
-/** The stable code of a server error: the first `response.data.*.code`, "offline", or "unknown". */
+/** The stable code of a server error: the first `response.data.*.code`, "timeout", "offline", or "unknown". */
 export function errorCode(error: unknown): string {
   if (error instanceof CodedError) return error.code;
   if (!(error instanceof ClientResponseError)) return "unknown";
   const fields = Object.values(error.response?.data ?? {}) as { code?: string }[];
   const code = fields.find((field) => field?.code)?.code;
   if (code) return code;
+  if (error.isAbort) return "timeout";
   return error.status === 0 ? "offline" : "unknown";
 }
 

@@ -49,6 +49,18 @@ const plants = () => pb.collection<RecordModel & Plant>("plants");
 // The photos come with the plant, so a list can show the newest one when there is no avatar.
 const EXPAND = "species,plant_photos_via_plant";
 
+let lastUpdate: Promise<unknown> = Promise.resolve();
+
+/**
+ * Changes a plant after all earlier changes are complete. PocketBase saves the complete record,
+ * so two changes at the same time (for example, the species sheet and the avatar) can remove each other.
+ */
+export function updatePlant(id: string, changes: Partial<Plant>): Promise<Plant> {
+  const update = lastUpdate.then(() => plants().update(id, changes));
+  lastUpdate = update.catch(() => {});
+  return update;
+}
+
 export function usePlants(gardenId: string) {
   return useQuery<Plant[]>({
     queryKey: ["plants", { gardenId }],
@@ -79,7 +91,7 @@ export function useSavePlant() {
   const refresh = useRefreshPlants();
   return useMutation({
     mutationFn: ({ id, ...data }: PlantData & { id?: string; species?: "" }): Promise<Plant> =>
-      id ? plants().update(id, data) : plants().create(data),
+      id ? updatePlant(id, data) : plants().create(data),
     onSuccess: refresh,
   });
 }
@@ -106,7 +118,7 @@ export function useFetchSpecies() {
     mutationKey: SPECIES_REQUEST,
     mutationFn: async ({ plantId, scientificName }: SpeciesRequest) => {
       const species = await pb.send<Species>("/api/badiu/species", { method: "POST", body: { scientificName } });
-      await plants().update(plantId, { species: species.id });
+      await updatePlant(plantId, { species: species.id });
     },
     onSuccess: refresh,
   });

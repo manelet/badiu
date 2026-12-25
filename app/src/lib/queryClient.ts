@@ -4,7 +4,7 @@ import { ClientResponseError } from "pocketbase";
 import { AppState } from "react-native";
 
 function canRetry(error: unknown) {
-  return error instanceof ClientResponseError && (error.status === 0 || error.status >= 500);
+  return error instanceof ClientResponseError && !error.isAbort && (error.status === 0 || error.status >= 500);
 }
 
 export const queryClient = new QueryClient({

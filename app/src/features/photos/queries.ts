@@ -2,7 +2,7 @@ import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { File } from "expo-file-system";
 import type { RecordModel } from "pocketbase";
 
-import { useRefreshPlants } from "@/features/plants/queries";
+import { updatePlant, useRefreshPlants } from "@/features/plants/queries";
 import { pb } from "@/lib/pocketbase";
 
 import type { PlantPhoto } from "./avatar";
@@ -25,7 +25,8 @@ export function useAddPhoto() {
       form.append("takenAt", photo.takenAt);
       form.append("image", new File(photo.uri) as unknown as Blob);
       const saved = await photos().create(form);
-      if (asAvatar) await pb.collection("plants").update(plantId, { avatar: saved.id });
+      // The photo is safe now. If this fails, the plant shows its newest photo, so there is no error to show.
+      if (asAvatar) await updatePlant(plantId, { avatar: saved.id }).catch(() => {});
       return saved;
     },
     onSuccess: refresh,
@@ -52,7 +53,7 @@ export function useDeletePhoto() {
 export function useSetAvatar() {
   return useMutation({
     mutationFn: ({ plantId, photoId }: { plantId: string; photoId: string }) =>
-      pb.collection("plants").update(plantId, { avatar: photoId }),
+      updatePlant(plantId, { avatar: photoId }),
     onSuccess: useRefreshPlants(),
   });
 }

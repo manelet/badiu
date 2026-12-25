@@ -22,6 +22,13 @@ export const pb = new PocketBase(
 // Without this, the SDK cancels parallel requests to the same collection.
 pb.autoCancellation(false);
 
+// Without a limit, a request on a weak connection can wait without an end.
+// The AI can need two attempts of 45 seconds, and a photo is slow to send on a mobile network.
+pb.beforeSend = (url, options) => {
+  const isSlow = url.includes("/api/badiu/") || options.body instanceof FormData;
+  return { url, options: { ...options, signal: AbortSignal.timeout(isSlow ? 100_000 : 30_000) } };
+};
+
 // The server answers 401 when the user is deleted or the token is no longer valid.
 pb.afterSend = (response, data) => {
   if (response.status === 401) pb.authStore.clear();
