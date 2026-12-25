@@ -33,7 +33,7 @@ export function DateField({ label, value, onChange }: Props) {
     DateTimePickerAndroid.open({
       value: date,
       maximumDate: today,
-      onChange: (event, picked) => event.type === "set" && picked && onChange(toServerDate(picked)),
+      onValueChange: (_event, picked) => onChange(toServerDate(picked)),
     });
   }
 
@@ -50,7 +50,7 @@ export function DateField({ label, value, onChange }: Props) {
               maximumDate={today}
               mode="date"
               value={date}
-              onChange={(_event, picked) => picked && onChange(toServerDate(picked))}
+              onValueChange={(_event, picked) => onChange(toServerDate(picked))}
             />
           ) : (
             <Button kind="plain" title={formatDate(value)} onPress={open} />

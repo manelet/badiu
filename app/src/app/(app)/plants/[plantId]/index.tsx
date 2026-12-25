@@ -8,6 +8,7 @@ import { Page } from "@/components/Page";
 import { QueryState } from "@/components/QueryState";
 import { Title } from "@/components/Title";
 import { useGarden } from "@/features/gardens/queries";
+import { PhotoStrip } from "@/features/photos/PhotoStrip";
 import { plantPlace } from "@/features/plants/labels";
 import { type Plant, useFetchSpecies, usePlant, useSpeciesRequest } from "@/features/plants/queries";
 import { SpeciesSheet } from "@/features/plants/SpeciesSheet";
@@ -32,6 +33,7 @@ function Details({ plant }: { plant: Plant }) {
   return (
     <>
       <Title title={plant.nickname} subtitle={plantPlace(plant)} />
+      <PhotoStrip plant={plant} />
       <Sheet plant={plant} />
       {plant.plantedAt ? <Section title={t("plantedAt")} text={formatDate(plant.plantedAt)} color={colors.text} /> : null}
       {plant.notes ? <Section title={t("notes")} text={plant.notes} color={colors.text} /> : null}

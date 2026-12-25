@@ -1,3 +1,4 @@
+import type { PlantPhoto } from "@/features/photos/avatar";
 import type { Plant, Profile, Species } from "@/features/plants/queries";
 
 import { user } from "./server";
@@ -49,3 +50,7 @@ export const plant: Plant = {
   notes: "",
   avatar: "",
 };
+
+export function photo(id: string, takenAt: string): PlantPhoto {
+  return { id, plant: plant.id, collectionName: "plant_photos", collectionId: "photos", image: `${id}.jpg`, takenAt };
+}

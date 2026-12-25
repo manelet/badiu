@@ -1,6 +1,7 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { RecordModel } from "pocketbase";
 
+import type { PlantPhoto } from "@/features/photos/avatar";
 import { pb } from "@/lib/pocketbase";
 
 export type SpeciesTexts = { commonName: string; description: string; careNotes: string; soil: string };
@@ -37,10 +38,16 @@ export type PlantData = {
   plantedAt: string;
   notes: string;
 };
-export type Plant = PlantData & { id: string; species: string; avatar: string; expand?: { species?: Species } };
+export type Plant = PlantData & {
+  id: string;
+  species: string;
+  avatar: string;
+  expand?: { species?: Species; plant_photos_via_plant?: PlantPhoto[] };
+};
 
 const plants = () => pb.collection<RecordModel & Plant>("plants");
-const EXPAND = "species,avatar";
+// The photos come with the plant, so a list can show the newest one when there is no avatar.
+const EXPAND = "species,plant_photos_via_plant";
 
 export function usePlants(gardenId: string) {
   return useQuery<Plant[]>({
@@ -59,7 +66,7 @@ export function usePlant(id: string) {
 }
 
 /** The lists show plants, and the start screen shows their number. */
-function useRefreshPlants() {
+export function useRefreshPlants() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([

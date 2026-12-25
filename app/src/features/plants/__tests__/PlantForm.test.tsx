@@ -12,7 +12,7 @@ const SPECIES = "POST /api/badiu/species";
 const common = {
   "GET /api/collections/gardens/records": () => ({ body: list([garden]) }),
   [`GET /api/collections/gardens/records/${garden.id}`]: () => ({ body: garden }),
-  "GET /api/collections/plant_photos/records": () => ({ body: list([]) }),
+  "POST /api/files/token": () => ({ body: { token: "file-token" } }),
   [`GET ${PLANTS}`]: () => ({ body: list([plant]) }),
   [`GET ${ONE}`]: () => ({ body: plant }),
 };

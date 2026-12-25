@@ -5,6 +5,8 @@ import { Message } from "@/components/Message";
 import { QueryState } from "@/components/QueryState";
 import { Row } from "@/components/Row";
 import { Title } from "@/components/Title";
+import { avatarPhoto } from "@/features/photos/avatar";
+import { Thumbnail } from "@/features/photos/PhotoImage";
 import { plantSubtitle } from "@/features/plants/labels";
 import { usePlants } from "@/features/plants/queries";
 import { t } from "@/i18n";
@@ -28,6 +30,7 @@ export function GardenView({ gardenId }: { gardenId: string }) {
           key={plant.id}
           title={plant.nickname}
           subtitle={plantSubtitle(plant)}
+          image={<Thumbnail photo={avatarPhoto(plant)} />}
           onPress={() => router.push({ pathname: "/plants/[plantId]", params: { plantId: plant.id } })}
         />
       ))}

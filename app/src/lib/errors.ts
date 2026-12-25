@@ -2,12 +2,23 @@ import { ClientResponseError } from "pocketbase";
 
 import { isTextKey, t } from "@/i18n";
 
+/** An error with a known code that does not come from the badiu server. */
+export class CodedError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
 /** A service other than the badiu server did not answer. */
-export class OfflineError extends Error {}
+export class OfflineError extends CodedError {
+  constructor() {
+    super("offline");
+  }
+}
 
 /** The stable code of a server error: the first `response.data.*.code`, "offline", or "unknown". */
 export function errorCode(error: unknown): string {
-  if (error instanceof OfflineError) return "offline";
+  if (error instanceof CodedError) return error.code;
   if (!(error instanceof ClientResponseError)) return "unknown";
   const fields = Object.values(error.response?.data ?? {}) as { code?: string }[];
   const code = fields.find((field) => field?.code)?.code;
