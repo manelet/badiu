@@ -4,7 +4,8 @@ import { Alert, Linking } from "react-native";
 
 import { press, startSignedIn } from "@/test/app";
 import { photo, plant } from "@/test/data";
-import { addedPhoto, PHOTOS, PLANT, plantServer, sent } from "@/test/plantServer";
+import { addedPhoto, PHOTOS, PLANT, plantServer } from "@/test/plantServer";
+import { sent } from "@/test/server";
 
 const old = photo("photoold0000001", "2026-03-01 10:00:00.000Z");
 const recent = photo("photorecent0001", "2026-11-01 10:00:00.000Z");

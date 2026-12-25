@@ -4,9 +4,10 @@ import * as SecureStore from "expo-secure-store";
 import { pb } from "@/lib/pocketbase";
 import { queryClient } from "@/lib/queryClient";
 import { press, saveSession, start, type } from "@/test/app";
-import { fakeServer, list, token, user } from "@/test/server";
+import { fakeServer, list, sent, token, user } from "@/test/server";
 
-const REFRESH = "POST /api/collections/users/auth-refresh";
+const USERS = "/api/collections/users";
+const REFRESH = `POST ${USERS}/auth-refresh`;
 const SIGN_IN = "POST /api/collections/users/auth-with-password";
 const SIGN_UP = "POST /api/collections/users/records";
 const GARDENS = "GET /api/collections/gardens/records";
@@ -43,7 +44,7 @@ it("returns to sign-in when the saved token is expired", async () => {
   const { requests } = fakeServer();
   await start();
   expect(await screen.findByRole("button", { name: "Entra" })).toBeOnTheScreen();
-  expect(requests).toHaveLength(0);
+  expect(sent(requests, "POST", `${USERS}/auth-refresh`)).toHaveLength(0);
 });
 
 it("returns to sign-in when a later request gets 401", async () => {
@@ -77,7 +78,7 @@ it("signs in with email and password and saves the session", async () => {
   await type("Contrasenya", "secret-password");
   await press("Entra");
   expect(await screen.findByText("El meu badiu")).toBeOnTheScreen();
-  expect(requests[0].body).toMatchObject({ identity: "a@x.test", password: "secret-password" });
+  expect(sent(requests, "POST", `${USERS}/auth-with-password`)[0].body).toMatchObject({ identity: "a@x.test", password: "secret-password" });
   expect(await SecureStore.getItemAsync("pb_auth")).toContain(user.id);
 });
 
@@ -111,7 +112,7 @@ it("creates an account and signs in", async () => {
   await start();
   await fillSignUp();
   expect(await screen.findByText("El meu badiu")).toBeOnTheScreen();
-  expect(requests[0].body).toEqual({
+  expect(sent(requests, "POST", `${USERS}/records`)[0].body).toEqual({
     name: "Anna",
     email: "a@x.test",
     password: "secret-password",
@@ -134,7 +135,7 @@ it("asks for a longer password before it sends the form", async () => {
   await start();
   await fillSignUp("short");
   expect(await screen.findByText("La contrasenya ha de tenir 8 caràcters o més.")).toBeOnTheScreen();
-  expect(requests).toHaveLength(0);
+  expect(sent(requests, "POST", `${USERS}/records`)).toHaveLength(0);
 });
 
 it("asks for a password reset, and tells the user to write the email first", async () => {
@@ -146,7 +147,7 @@ it("asks for a password reset, and tells the user to write the email first", asy
   await type("Correu electrònic", "a@x.test");
   await press("He oblidat la contrasenya");
   expect(await screen.findByText(/rebràs un missatge/)).toBeOnTheScreen();
-  expect(requests[0].body).toEqual({ email: "a@x.test" });
+  expect(sent(requests, "POST", `${USERS}/request-password-reset`)[0].body).toEqual({ email: "a@x.test" });
 });
 
 it("signs out and removes the saved session", async () => {

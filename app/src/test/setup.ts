@@ -57,3 +57,5 @@ jest.mock("expo-file-system", () => ({
     }
   },
 }));
+
+jest.mock("expo-web-browser", () => ({ openAuthSessionAsync: jest.fn() }));

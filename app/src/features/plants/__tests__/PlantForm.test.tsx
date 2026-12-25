@@ -3,7 +3,8 @@ import { Alert } from "react-native";
 
 import { press, startSignedIn, type } from "@/test/app";
 import { garden, plant, species } from "@/test/data";
-import { PLANT, PLANTS, plantServer, sent } from "@/test/plantServer";
+import { PLANT, PLANTS, plantServer } from "@/test/plantServer";
+import { sent } from "@/test/server";
 
 const SPECIES = "/api/badiu/species";
 

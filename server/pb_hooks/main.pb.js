@@ -42,3 +42,15 @@ routerAdd(
   },
   $apis.requireAuth("users"),
 )
+
+// Google and Apple accept only an https address, so they send the user here and this route opens the app.
+// Google uses GET. Apple uses a form POST. The app checks the state and has the secret verifier for the code.
+for (const method of ["GET", "POST"]) {
+  routerAdd(method, "/api/badiu/oauth-callback", (e) => {
+    const read = (name) => (e.request.method === "POST" ? e.request.formValue(name) : e.request.url.query().get(name))
+    const answer = ["code", "error", "state"]
+      .filter((name) => read(name))
+      .map((name) => `${name}=${encodeURIComponent(read(name))}`)
+    return e.redirect(302, `badiu://oauth?${answer.join("&")}`)
+  })
+}

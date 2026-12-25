@@ -35,6 +35,10 @@ export function fakeServer(routes: Record<string, Handler> = {}) {
   return { requests, routes };
 }
 
+export function sent(requests: FakeRequest[], method: string, path: string) {
+  return requests.filter((request) => request.method === method && request.path === path);
+}
+
 export const user = {
   id: "user00000000001",
   collectionId: "_pb_users_auth_",

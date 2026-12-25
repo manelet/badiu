@@ -42,6 +42,7 @@ function Navigation() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
+      <Stack.Screen name="oauth" options={{ animation: "none" }} />
       <Stack.Protected guard={status === "signedIn"} redirectTo="sign-in">
         <Stack.Screen name="(app)" />
       </Stack.Protected>

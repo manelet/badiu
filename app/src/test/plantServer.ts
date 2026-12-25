@@ -47,7 +47,3 @@ export function plantServer(start: Partial<Plant> = {}, startPhotos: PlantPhoto[
     "POST /api/badiu/species": () => ({ body: species }),
   };
 }
-
-export function sent(requests: FakeRequest[], method: string, path: string) {
-  return requests.filter((request) => request.method === method && request.path === path);
-}

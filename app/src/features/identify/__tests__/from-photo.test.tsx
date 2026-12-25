@@ -3,7 +3,8 @@ import { screen, waitFor } from "expo-router/testing-library";
 
 import { press, startSignedIn, type } from "@/test/app";
 import { garden, plant, species } from "@/test/data";
-import { addedPhoto, PHOTOS, PLANT, PLANTS, plantServer, sent } from "@/test/plantServer";
+import { addedPhoto, PHOTOS, PLANT, PLANTS, plantServer } from "@/test/plantServer";
+import { sent } from "@/test/server";
 
 const IDENTIFY = "/api/badiu/identify";
 const FROM_PHOTO = `/plants/from-photo?gardenId=${garden.id}`;

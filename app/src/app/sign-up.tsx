@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
 import { Button } from "@/components/Button";
@@ -6,11 +7,14 @@ import { Field } from "@/components/Field";
 import { FormScreen } from "@/components/FormScreen";
 import { Message } from "@/components/Message";
 import { signUp } from "@/features/auth/api";
+import { ProviderButtons } from "@/features/auth/ProviderButtons";
 import { t } from "@/i18n";
 
 const MIN_PASSWORD = 8;
 
 export default function SignUp() {
+  // Set when a new user comes from the button of a provider in the sign-in screen.
+  const { needsInvite } = useLocalSearchParams<{ needsInvite?: string }>();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,6 +30,7 @@ export default function SignUp() {
 
   return (
     <FormScreen>
+      {needsInvite ? <Message text={t("needsInviteCode")} /> : null}
       <Field label={t("name")} value={name} onChangeText={setName} autoComplete="name" />
       <Field
         label={t("email")}
@@ -59,6 +64,7 @@ export default function SignUp() {
         disabled={!name.trim() || !email.trim() || !password || !inviteCode.trim()}
         onPress={submit}
       />
+      <ProviderButtons help={t("signUpWithProvider")} inviteCode={inviteCode} />
     </FormScreen>
   );
 }

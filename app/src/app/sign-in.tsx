@@ -10,6 +10,7 @@ import { Field } from "@/components/Field";
 import { FormScreen } from "@/components/FormScreen";
 import { Message } from "@/components/Message";
 import { requestPasswordReset, signIn } from "@/features/auth/api";
+import { ProviderButtons } from "@/features/auth/ProviderButtons";
 import { t } from "@/i18n";
 import { useColors } from "@/theme";
 
@@ -64,6 +65,7 @@ export default function SignIn() {
         disabled={!email.trim() || !password}
         onPress={() => enter.mutate()}
       />
+      <ProviderButtons onNeedsInvite={() => router.push({ pathname: "/sign-up", params: { needsInvite: "1" } })} />
       <Button kind="plain" title={t("signUp")} onPress={() => router.push("/sign-up")} />
       <Button kind="plain" title={t("forgotPassword")} busy={reset.isPending} onPress={forgotPassword} />
     </FormScreen>
