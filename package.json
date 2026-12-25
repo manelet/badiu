@@ -1,0 +1,9 @@
+{
+  "name": "badiu",
+  "private": true,
+  "packageManager": "pnpm@12.5.1",
+  "scripts": {
+    "server": "pnpm --filter server dev",
+    "test": "pnpm -r test"
+  }
+}
