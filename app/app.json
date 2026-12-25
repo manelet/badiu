@@ -1,0 +1,77 @@
+{
+  "expo": {
+    "name": "badiu",
+    "slug": "badiu",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "badiu",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "cat.badiu.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ca",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "cat.badiu.app"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2F7D4F",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false,
+          "supportedLocales": [
+            "ca",
+            "es"
+          ]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "badiu fa servir la ubicació per saber on és el teu jardí i quin temps hi fa.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "badiu fa servir les teves fotos per afegir-les a les plantes.",
+          "cameraPermission": "badiu fa servir la càmera per fotografiar les teves plantes.",
+          "microphonePermission": false
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "locales": {
+      "ca": "./languages/ca.json",
+      "es": "./languages/es.json"
+    }
+  }
+}

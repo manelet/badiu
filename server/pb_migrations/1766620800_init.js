@@ -14,6 +14,8 @@ migrate(
     const users = app.findCollectionByNameOrId("users")
     users.fields.add(new NumberField({ name: "aiDailyLimit", min: 0, onlyInt: true }))
     users.updateRule = `id = ${me} && @request.body.aiDailyLimit:isset = false`
+    // People do not open a garden app every week, and the default session is only 7 days.
+    users.authToken.duration = 90 * 24 * 3600
     app.save(users)
 
     const ownsGarden = `owner = ${me}`
@@ -151,6 +153,7 @@ migrate(
 
     const users = app.findCollectionByNameOrId("users")
     users.updateRule = "id = @request.auth.id"
+    users.authToken.duration = 7 * 24 * 3600
     users.fields.removeByName("aiDailyLimit")
     app.save(users)
   },

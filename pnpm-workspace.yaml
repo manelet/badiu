@@ -1,3 +1,6 @@
 packages:
   - app
   - server
+allowBuilds:
+  # Its prebuilt binary is sufficient.
+  '@parcel/watcher': false

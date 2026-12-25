@@ -77,9 +77,11 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
 
   const { url, child } = await serve(paths, options);
   const stop = async () => {
-    const exited = new Promise((done) => child.once("exit", done));
-    child.kill();
-    await exited;
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((done) => child.once("exit", done));
+      child.kill();
+      await exited;
+    }
     await rm(dir, { recursive: true, force: true });
   };
 

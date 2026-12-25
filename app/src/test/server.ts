@@ -1,0 +1,51 @@
+import { queryClient } from "@/lib/queryClient";
+
+type Answer = { status?: number; body?: unknown } | "offline";
+export type FakeRequest = { method: string; path: string; query: URLSearchParams; body: any; headers: Headers };
+type Handler = (request: FakeRequest) => Answer | Promise<Answer>;
+
+/** Takes the place of the badiu server at the network level, so tests use the real PocketBase SDK. */
+export function fakeServer(routes: Record<string, Handler> = {}) {
+  const requests: FakeRequest[] = [];
+  globalThis.fetch = jest.fn(async (input: any, init: any = {}) => {
+    const url = new URL(String(input));
+    const request: FakeRequest = {
+      method: init.method ?? "GET",
+      path: url.pathname,
+      query: url.searchParams,
+      body: typeof init.body === "string" ? JSON.parse(init.body) : init.body,
+      headers: new Headers(init.headers),
+    };
+    requests.push(request);
+    const handler = routes[`${request.method} ${request.path}`];
+    if (!handler) throw new Error(`The test has no answer for ${request.method} ${request.path}`);
+    const answer = await handler(request);
+    if (answer === "offline") throw new TypeError("Network request failed");
+    const { status = 200, body = {} } = answer;
+    return new Response(status === 204 ? null : JSON.stringify(body), {
+      status,
+      headers: { "content-type": "application/json" },
+    });
+  }) as typeof fetch;
+  return { requests, routes };
+}
+
+export const user = {
+  id: "user00000000001",
+  collectionId: "_pb_users_auth_",
+  collectionName: "users",
+  email: "a@x.test",
+  name: "Anna",
+};
+
+/** A token that is valid for one hour. The app reads only the expiry time. */
+export function token(expiresIn = 3600) {
+  const part = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, "");
+  return `${part({ alg: "HS256" })}.${part({ id: user.id, exp: Math.floor(Date.now() / 1000) + expiresIn })}.x`;
+}
+
+export function list(items: object[]) {
+  return { page: 1, perPage: 500, totalItems: -1, totalPages: -1, items };
+}
+
+afterEach(() => queryClient.clear());
