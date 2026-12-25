@@ -35,6 +35,11 @@ export async function freePort(): Promise<number> {
   });
 }
 
+/** Without an administrator, PocketBase opens a setup page in the browser of this computer. */
+export async function createAdmin(paths: string[], env: NodeJS.ProcessEnv = process.env) {
+  await run(bin, ["superuser", "upsert", ...adminLogin, ...paths], { env });
+}
+
 export function client(url: string): PocketBase {
   return new PocketBase(url).autoCancellation(false);
 }
@@ -73,7 +78,7 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
     "--hooksWatch=false",
   ];
   const options = { env: { ...process.env, BADIU_INVITE_CODE: INVITE_CODE, ...env } };
-  await run(bin, ["superuser", "upsert", ...adminLogin, ...paths], options);
+  await createAdmin(paths, options.env);
 
   const { url, child } = await serve(paths, options);
   const stop = async () => {

@@ -1,6 +1,6 @@
 # badiu: design
 
-Status: **waiting for approval**. Items marked _(my call)_ were not requested; they are proposals that can be changed.
+Status: **approved on 2026-12-25**. Items marked _(my call)_ were not requested; they can still be changed.
 
 ## Why
 

@@ -1,5 +1,6 @@
-import { errorText } from "@/lib/errors";
+import { errorText, OfflineError } from "@/lib/errors";
 import { pb } from "@/lib/pocketbase";
+import { queryClient } from "@/lib/queryClient";
 import { fakeServer } from "@/test/server";
 
 const realTimeout = AbortSignal.timeout;
@@ -14,10 +15,22 @@ beforeEach(() => {
   });
 });
 
-it("stops a request that gets no answer, and says so", async () => {
-  fakeServer({ "GET /api/health": () => "no answer" });
+it.each(["no answer", "half an answer"] as const)("stops a request that gets %s, and says so", async (answer) => {
+  fakeServer({ "GET /api/health": () => answer });
   const error = await pb.health.check().catch((reason) => reason);
   expect(errorText(error)).toBe("El servidor triga massa a respondre. Torna-ho a provar.");
+});
+
+it("does not wait for a slow server again without a request of the user", async () => {
+  const { requests } = fakeServer({ "GET /api/health": () => "no answer" });
+  await queryClient.fetchQuery({ queryKey: ["x"], queryFn: () => pb.health.check() }).catch(() => {});
+  expect(requests).toHaveLength(1);
+});
+
+it("does not accept an answer that the connection cut", async () => {
+  fakeServer({ "GET /api/health": () => "cut" });
+  const answer = await pb.health.check().catch(errorText);
+  expect(answer).toBe(errorText(new OfflineError()));
 });
 
 it("gives more time to the AI and to photos", async () => {

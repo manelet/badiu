@@ -61,6 +61,19 @@ const badalona = {
   admin1: "Catalunya",
 };
 
+it("tells the current reason when the location first has no permission and then does not come", async () => {
+  jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce({ granted: false } as never);
+  await startSignedIn({ [GARDENS]: gardens() }, "/gardens/new");
+  await press("Fes servir la meva ubicació");
+  expect(await screen.findByText(/No tenim permís per veure la ubicació/)).toBeOnTheScreen();
+
+  jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValueOnce({ granted: true } as never);
+  jest.mocked(Location.getCurrentPositionAsync).mockRejectedValueOnce(new Error("Current location is unavailable"));
+  await press("Fes servir la meva ubicació");
+  expect(await screen.findByText(/No hem pogut trobar la ubicació/)).toBeOnTheScreen();
+  expect(screen.queryByText(/No tenim permís/)).toBeNull();
+});
+
 it("creates a garden from a searched town after location permission is denied", async () => {
   jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValue({ granted: false } as never);
   const { requests } = await startSignedIn(

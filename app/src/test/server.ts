@@ -1,10 +1,27 @@
 import { queryClient } from "@/lib/queryClient";
 
-type Answer = { status?: number; body?: unknown } | "offline" | "no answer";
+/** "no answer" and "half an answer" wait for the time limit. "cut" loses the connection in the middle. */
+type Answer = { status?: number; body?: unknown } | "offline" | "no answer" | "half an answer" | "cut";
 export type FakeRequest = { method: string; path: string; query: URLSearchParams; body: any; headers: Headers };
 type Handler = (request: FakeRequest) => Answer | Promise<Answer>;
 
-/** Takes the place of the badiu server at the network level, so tests use the real PocketBase SDK. */
+const headers = { "content-type": "application/json" };
+
+/** An answer with a body that stops after the first characters. */
+function partOfAnswer(failure: Promise<never>) {
+  const body = new ReadableStream({
+    async start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"items":['));
+      await failure.catch((error) => controller.error(error));
+    },
+  });
+  return new Response(body, { status: 200, headers });
+}
+
+/**
+ * Takes the place of the badiu server at the network level, so tests use the real PocketBase SDK.
+ * The errors are those of the Expo fetch on iOS and Android. They have no special name after a time limit.
+ */
 export function fakeServer(routes: Record<string, Handler> = {}) {
   const requests: FakeRequest[] = [];
   globalThis.fetch = jest.fn(async (input: any, init: any = {}) => {
@@ -20,16 +37,18 @@ export function fakeServer(routes: Record<string, Handler> = {}) {
     const handler = routes[`${request.method} ${request.path}`];
     if (!handler) throw new Error(`The test has no answer for ${request.method} ${request.path}`);
     const answer = await handler(request);
-    if (answer === "offline") throw new TypeError("Network request failed");
-    if (answer === "no answer") {
-      return new Promise<Response>((_resolve, reject) => {
-        init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+    if (answer === "offline") throw new Error("fetch failed: The Internet connection appears to be offline.");
+    if (answer === "cut") return partOfAnswer(Promise.reject(new Error("unexpected end of stream")));
+    if (answer === "no answer" || answer === "half an answer") {
+      const stopped = new Promise<never>((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(new Error("fetch failed: Fetch request has been canceled")));
       });
+      return answer === "no answer" ? stopped : partOfAnswer(stopped);
     }
     const { status = 200, body = {} } = answer;
     return new Response(status === 204 ? null : JSON.stringify(body), {
       status,
-      headers: { "content-type": "application/json" },
+      headers,
     });
   }) as typeof fetch;
   return { requests, routes };

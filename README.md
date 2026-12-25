@@ -20,7 +20,7 @@ cd app && pnpm ios                   # or: pnpm android
 ```
 
 - The first build of the app takes some minutes. Then `pnpm start` is sufficient, except after a change of native packages.
-- Restart the server after a change in `pb_hooks`.
+- The first start opens a page to create the administrator. The data is in `server/pb_data`. Restart the server after a change in `pb_hooks`.
 - For an Android emulator, first run `adb reverse tcp:8190 tcp:8190`.
 - A phone on the same Wi-Fi finds the server on the computer that runs Metro.
 
@@ -41,7 +41,7 @@ pnpm test
    | Variable | Value |
    |---|---|
    | `ANTHROPIC_API_KEY` | A key of the Claude Console. Set a monthly spend limit there. |
-   | `BADIU_INVITE_CODE` | The code that a new user must write. Without it, nobody can sign up. |
+   | `BADIU_INVITE_CODE` | The code that a new user must write. Without it, nobody can sign up. Use a long one: it protects your AI budget. |
 
 6. Deploy. Then open the terminal of the container and create the administrator: `/pb/pocketbase superuser upsert <email> <password>`.
 7. Open `https://<server>/_/` and go to **Settings**:
@@ -50,7 +50,7 @@ pnpm test
    - **Backups:** every day (`0 4 * * *`), 7 copies. Use S3 storage if you have it, so that a copy exists outside the server.
 8. Deploy again and make sure that the administrator can still sign in. This proves that the volume works.
 
-To restore a backup on this computer, unzip it into `server/.bin/pb_data` and run `pnpm server`.
+To restore a backup on this computer, unzip it into `server/pb_data` and run `pnpm server`.
 
 ## Google and Apple sign-in
 

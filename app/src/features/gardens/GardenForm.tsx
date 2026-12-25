@@ -53,12 +53,10 @@ export function GardenForm({ garden, onSaved }: Props) {
 function PlacePicker({ selected, onSelect }: { selected?: string; onSelect: (place: Place) => void }) {
   const colors = useColors();
   const [text, setText] = useState("");
-  const [denied, setDenied] = useState(false);
   const search = useMutation({ mutationFn: () => searchPlaces(text, locale) });
   const locate = useMutation({
     mutationFn: currentPlace,
     onSuccess: (place) => {
-      setDenied(place === "denied");
       if (place !== "denied") select(place);
     },
   });
@@ -75,7 +73,7 @@ function PlacePicker({ selected, onSelect }: { selected?: string; onSelect: (pla
       {selected ? <Text style={[styles.selected, { color: colors.text }]}>📍 {selected}</Text> : null}
       <Text style={[styles.help, { color: colors.muted }]}>{t("placeHelp")}</Text>
       <Button kind="plain" title={t("useMyLocation")} busy={locate.isPending} onPress={() => locate.mutate()} />
-      <Message error={denied ? t("locationDenied") : locate.error && t("locationFailed")} />
+      <Message error={locate.data === "denied" ? t("locationDenied") : locate.error && t("locationFailed")} />
       <Field
         label={t("searchPlace")}
         value={text}
