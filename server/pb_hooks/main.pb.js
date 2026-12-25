@@ -21,3 +21,24 @@ onRecordCreateRequest((e) => {
   e.record.set("aiDailyLimit", DAILY_LIMIT)
   e.next()
 }, "users")
+
+routerAdd(
+  "POST",
+  "/api/badiu/identify",
+  (e) => {
+    const { identifyPlant } = require(`${__hooks}/lib/identify.js`)
+    return e.json(200, identifyPlant($app, e.auth, e.requestInfo().body))
+  },
+  $apis.requireAuth("users"),
+  $apis.bodyLimit(8 * 1024 * 1024),
+)
+
+routerAdd(
+  "POST",
+  "/api/badiu/species",
+  (e) => {
+    const { findOrCreateSpecies } = require(`${__hooks}/lib/species.js`)
+    return e.json(200, findOrCreateSpecies($app, e.auth, e.requestInfo().body["scientificName"]))
+  },
+  $apis.requireAuth("users"),
+)

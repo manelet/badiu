@@ -4,7 +4,7 @@
   "scripts": {
     "setup": "sh scripts/get-pocketbase.sh .bin",
     "dev": "sh scripts/dev.sh",
-    "test": "vitest run",
+    "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest run",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

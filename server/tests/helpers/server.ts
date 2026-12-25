@@ -3,6 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import PocketBase from "pocketbase";
 
@@ -18,6 +19,8 @@ export type TestServer = {
   url: string;
   admin: PocketBase;
   signUp(email: string): Promise<PocketBase>;
+  /** Changes the database directly, for values that the API protects. */
+  sql(statement: string): void;
   stop(): Promise<void>;
 };
 
@@ -66,6 +69,8 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
     `--hooksDir=${join(root, "pb_hooks")}`,
     `--migrationsDir=${join(root, "pb_migrations")}`,
     "--automigrate=false",
+    // A restart after a file change would stop the server in the middle of a test.
+    "--hooksWatch=false",
   ];
   const options = { env: { ...process.env, BADIU_INVITE_CODE: INVITE_CODE, ...env } };
   await run(bin, ["superuser", "upsert", ...adminLogin, ...paths], options);
@@ -85,6 +90,11 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
     url,
     admin,
     stop,
+    sql(statement) {
+      const db = new DatabaseSync(join(dir, "data.db"));
+      db.exec(`PRAGMA busy_timeout = 5000; ${statement}`);
+      db.close();
+    },
     async signUp(email) {
       const pb = client(url);
       await pb.collection("users").create({

@@ -86,7 +86,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 |---|---|---|
 | `users` | PocketBase defaults + `aiDailyLimit` (integer, 20 on creation) | 1 |
 | `gardens` | `name` (required, max 80), `owner`, `latitude`, `longitude` (rounded to 2 decimals, about 1 km), `placeName`, `timezone` | 1 |
-| `species` | `key` (unique: lowercase genus + epithet), `scientificName`, `profile` (JSON, below) | 1 |
+| `species` | `key` (unique: lowercase genus + epithet, plus a variety or subspecies), `scientificName`, `profile` (JSON, below) | 1 |
 | `plants` | `garden`, `species` (optional), `nickname` (required, max 80), `scientificName` (max 120), `placement` (`ground` \| `pot`), `potLitres` (number), `sun` (`full` \| `partial` \| `shade`), `rainExposed` (bool), `plantedAt` (date), `notes` (max 2000), `avatar` (optional relation to `plant_photos`, no cascade) | 1 |
 | `plant_photos` | `plant`, `image` (protected file, JPEG/PNG/WebP, max 5 MB, thumbs `200x200` and `800x0`), `takenAt` | 1 |
 | `ai_usage` | `user`, `kind` (`identify` \| `species` \| `diagnose` \| `suggest`), `status` (`started` \| `ok` \| `failed`), `inputTokens`, `outputTokens` | 1 |
@@ -116,7 +116,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 - Model `claude-opus-5-6`, effort `medium`, structured JSON output, set on the server by `BADIU_CLAUDE_MODEL`. This model needs 30-day data retention at Anthropic.
 - Photos are reduced to 1024 px on the long edge before they are sent (about 1,000 tokens).
 - Estimated cost, not measured: about $0.03 to $0.05 for one identification, and about $0.05 once for each new species. Prices are $4 / $20 per million input / output tokens.
-- Each user has 20 AI calls a day _(my call)_. A species that is already in the database costs nothing.
+- Each user has 20 AI calls a day _(my call)_. Failed calls do not count. A species that is already in the database costs nothing.
 - If Claude declines or fails, the user keeps the photo and can add the plant manually.
 
 ## Watering (phase 2)
