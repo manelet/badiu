@@ -25,5 +25,5 @@ export function FormScreen({ children }: PropsWithChildren) {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  content: { padding: 20, gap: 20 },
+  content: { padding: Platform.OS === "ios" ? 20 : 16, paddingBottom: 40, gap: 20 },
 });

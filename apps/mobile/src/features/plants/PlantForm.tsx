@@ -1,18 +1,26 @@
 import { useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { Button } from "@/components/Button";
+import { Card } from "@/components/Card";
 import { Choice } from "@/components/Choice";
 import { DateField } from "@/components/DateField";
-import { Field } from "@/components/Field";
+import { Field, FieldGroup } from "@/components/Field";
 import { Message } from "@/components/Message";
+import { Toggle } from "@/components/Toggle";
+import type { PickedPhoto } from "@/features/photos/pick";
 import { t } from "@/i18n";
-import { useColors } from "@/theme";
 
-import { formatNumber } from "./labels";
-import { type Plant, useFetchSpecies, useSavePlant } from "./queries";
+import { formatNumber, PLACEMENTS, SUNS } from "./labels";
+import type { Plant } from "./queries";
+import { NICKNAME_LENGTH, SCIENTIFIC_NAME_LENGTH, useSavePlant } from "./useSavePlant";
 
-type Props = { initial: Partial<Plant> & { garden: string }; onSaved: (plant: Plant) => void };
+type Props = {
+  initial: Partial<Plant> & { garden: string };
+  /** For a new plant that starts from a photo. */
+  photo?: PickedPhoto;
+  onSaved: (plant: Plant) => void;
+};
 
 /** "7,5" -> 7.5, "" -> 0 (not known), and null when it is not a number of litres. */
 function parseLitres(text: string) {
@@ -20,8 +28,7 @@ function parseLitres(text: string) {
   return /^\d*\.?\d*$/.test(value) ? Number(value) || 0 : null;
 }
 
-export function PlantForm({ initial, onSaved }: Props) {
-  const colors = useColors();
+export function PlantForm({ initial, photo, onSaved }: Props) {
   const [nickname, setNickname] = useState(initial.nickname ?? "");
   const [scientificName, setScientificName] = useState(initial.scientificName ?? "");
   const [placement, setPlacement] = useState(initial.placement ?? "pot");
@@ -32,7 +39,6 @@ export function PlantForm({ initial, onSaved }: Props) {
   const [notes, setNotes] = useState(initial.notes ?? "");
   const [invalidLitres, setInvalidLitres] = useState(false);
   const save = useSavePlant();
-  const fetchSpecies = useFetchSpecies();
 
   function submit() {
     const potLitres = placement === "pot" ? parseLitres(litres) : 0;
@@ -40,12 +46,11 @@ export function PlantForm({ initial, onSaved }: Props) {
     if (potLitres === null) return;
 
     const name = scientificName.trim();
-    const newSpecies = !initial.id || name !== initial.scientificName;
     save.mutate(
       {
         ...(initial.id ? { id: initial.id } : {}),
-        // The sheet of the old name must not stay when the new one fails.
-        ...(initial.id && newSpecies ? { species: "" } : {}),
+        ...(initial.id && name !== initial.scientificName ? { species: "" as const } : {}),
+        ...(photo ? { photo } : {}),
         garden: initial.garden,
         nickname: nickname.trim(),
         scientificName: name,
@@ -56,80 +61,56 @@ export function PlantForm({ initial, onSaved }: Props) {
         plantedAt,
         notes: notes.trim(),
       },
-      {
-        onSuccess: (plant) => {
-          // The plant is safe now, so a failure of the AI cannot lose it.
-          if (name && newSpecies) fetchSpecies.mutate({ plantId: plant.id, scientificName: name });
-          onSaved(plant);
-        },
-      },
+      { onSuccess: onSaved },
     );
   }
 
   return (
     <>
-      <Field
-        label={t("nickname")}
-        placeholder={t("nicknameExample")}
-        value={nickname}
-        onChangeText={setNickname}
-        maxLength={80}
-      />
-      <Field
-        label={t("scientificName")}
-        help={t("scientificNameHelp")}
-        placeholder="Citrus limon"
-        value={scientificName}
-        onChangeText={setScientificName}
-        autoCorrect={false}
-        maxLength={120}
-      />
-      <Choice
-        label={t("placement")}
-        value={placement}
-        onChange={setPlacement}
-        options={[
-          { value: "pot", label: t("placement_pot") },
-          { value: "ground", label: t("placement_ground") },
-        ]}
-      />
-      {placement === "pot" ? (
+      <FieldGroup>
         <Field
-          label={t("potLitres")}
-          help={t("potLitresHelp")}
-          value={litres}
-          onChangeText={setLitres}
-          keyboardType="decimal-pad"
+          label={t("nickname")}
+          maxLength={NICKNAME_LENGTH}
+          onChangeText={setNickname}
+          placeholder={t("nicknameExample")}
+          value={nickname}
         />
+        <Field
+          autoCorrect={false}
+          help={t("scientificNameHelp")}
+          label={t("scientificName")}
+          maxLength={SCIENTIFIC_NAME_LENGTH}
+          onChangeText={setScientificName}
+          placeholder="Citrus limon"
+          value={scientificName}
+        />
+      </FieldGroup>
+      <Card style={styles.card}>
+        <Choice label={t("placement")} onChange={setPlacement} options={PLACEMENTS} value={placement} />
+        <Choice label={t("sun")} onChange={setSun} options={SUNS} value={sun} />
+        <Toggle label={t("rainExposed")} onChange={setRainExposed} value={rainExposed} />
+      </Card>
+      {placement === "pot" ? (
+        <FieldGroup>
+          <Field
+            help={t("potLitresHelp")}
+            keyboardType="decimal-pad"
+            label={t("potLitres")}
+            onChangeText={setLitres}
+            value={litres}
+          />
+        </FieldGroup>
       ) : null}
-      <Choice
-        label={t("sun")}
-        value={sun}
-        onChange={setSun}
-        options={[
-          { value: "full", label: t("sun_full") },
-          { value: "partial", label: t("sun_partial") },
-          { value: "shade", label: t("sun_shade") },
-        ]}
-      />
-      <View style={styles.line}>
-        <Text style={[styles.text, { color: colors.text }]}>{t("rainExposed")}</Text>
-        <Switch
-          accessibilityLabel={t("rainExposed")}
-          value={rainExposed}
-          onValueChange={setRainExposed}
-          trackColor={{ true: colors.accent }}
-        />
-      </View>
-      <DateField label={t("plantedAt")} value={plantedAt} onChange={setPlantedAt} />
-      <Field label={t("notes")} value={notes} onChangeText={setNotes} multiline maxLength={2000} />
+      <Card style={styles.card}>
+        <DateField label={t("plantedAt")} onChange={setPlantedAt} value={plantedAt} />
+      </Card>
+      <FieldGroup>
+        <Field label={t("notes")} maxLength={2000} multiline onChangeText={setNotes} value={notes} />
+      </FieldGroup>
       <Message error={invalidLitres ? t("potLitresInvalid") : save.error} />
-      <Button title={t("save")} busy={save.isPending} disabled={!nickname.trim()} onPress={submit} />
+      <Button busy={save.isPending} disabled={!nickname.trim()} onPress={submit} title={t("save")} />
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  line: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  text: { fontSize: 17, flexShrink: 1 },
-});
+const styles = StyleSheet.create({ card: { gap: 16 } });

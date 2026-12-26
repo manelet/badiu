@@ -1,58 +1,43 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Host, Picker, Text } from "@expo/ui/swift-ui";
+import { accessibilityLabel, controlSize, pickerStyle, tag } from "@expo/ui/swift-ui/modifiers";
+import { StyleSheet, View } from "react-native";
 
-import { useColors } from "@/theme";
+import { touchSelection } from "@/lib/haptics";
 
-type Props<Value extends string> = {
+import { CardTitle } from "./Card";
+
+export type ChoiceProps<Value extends string> = {
   label: string;
   options: { value: Value; label: string }[];
   value: Value;
   onChange: (value: Value) => void;
 };
 
-export function Choice<Value extends string>({ label, options, value, onChange }: Props<Value>) {
-  const colors = useColors();
+/** One of two or three options, with the control of the system. */
+export function Choice<Value extends string>({ label, options, value, onChange }: ChoiceProps<Value>) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.group}>
-      <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
-      <View style={styles.options}>
-        {options.map((option) => {
-          const checked = option.value === value;
-          return (
-            <Pressable
-              key={option.value}
-              accessible
-              accessibilityRole="radio"
-              accessibilityLabel={option.label}
-              accessibilityState={{ checked }}
-              testID={option.label}
-              onPress={() => onChange(option.value)}
-              style={[
-                styles.option,
-                { borderColor: checked ? colors.accent : colors.border },
-                { backgroundColor: checked ? colors.accent : colors.card },
-              ]}
-            >
-              <Text style={[styles.text, { color: checked ? colors.onAccent : colors.text }]}>{option.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={styles.group}>
+      <CardTitle>{label}</CardTitle>
+      <Host matchContents={{ vertical: true }}>
+        <Picker
+          // The usual size is only 32 points high, which is small for a finger.
+          modifiers={[pickerStyle("segmented"), controlSize("extraLarge"), accessibilityLabel(label)]}
+          onSelectionChange={(next) => {
+            touchSelection();
+            onChange(next as Value);
+          }}
+          selection={value}
+          testID={label}
+        >
+          {options.map((option) => (
+            <Text key={option.value} modifiers={[tag(option.value)]}>
+              {option.label}
+            </Text>
+          ))}
+        </Picker>
+      </Host>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: 6 },
-  label: { fontSize: 15, fontWeight: "500" },
-  options: { flexDirection: "row", gap: 8 },
-  option: {
-    flex: 1,
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  text: { fontSize: 16, fontWeight: "500", textAlign: "center" },
-});
+const styles = StyleSheet.create({ group: { gap: 9 } });

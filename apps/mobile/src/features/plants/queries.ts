@@ -50,6 +50,10 @@ const plants = () => pb.collection<RecordModel & Plant>("plants");
 // The photos come with the plant, so a list can show the newest one when there is no avatar.
 const EXPAND = "species,plant_photos_via_plant";
 
+export function createPlant(data: PlantData): Promise<Plant> {
+  return plants().create(data);
+}
+
 let lastUpdate: Promise<unknown> = Promise.resolve();
 
 /**
@@ -88,12 +92,16 @@ export function useRefreshPlants() {
     ]);
 }
 
-export function useSavePlant() {
+/** One answer about a plant. It shows immediately, and goes back when the server does not save it. */
+export function useAnswer(id: string) {
+  const queryClient = useQueryClient();
   const refresh = useRefreshPlants();
   return useMutation({
-    mutationFn: ({ id, ...data }: PlantData & { id?: string; species?: "" }): Promise<Plant> =>
-      id ? updatePlant(id, data) : plants().create(data),
-    onSuccess: refresh,
+    mutationFn: (changes: Partial<PlantData>) => updatePlant(id, changes),
+    onSuccess: (_plant, changes) => {
+      queryClient.setQueryData<Plant>(["plants", id], (plant) => plant && { ...plant, ...changes });
+      void refresh();
+    },
   });
 }
 

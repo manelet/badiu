@@ -34,10 +34,20 @@ it("asks for litres only when the plant is in a pot", async () => {
   const { requests } = await startSignedIn(plantServer(), newPlant);
   await type("Nom de la planta", "Olivera");
   await type("Litres del test", "40");
-  await fireEvent.press(screen.getByRole("radio", { name: "A terra" }));
+  await press("A terra");
   expect(screen.queryByLabelText("Litres del test")).toBeNull();
   await press("Desa");
-  await waitFor(() => expect(sent(requests, "POST", PLANTS)[0]?.body).toMatchObject({ placement: "ground", potLitres: 0 }));
+  await waitFor(() =>
+    expect(sent(requests, "POST", PLANTS)[0]?.body).toMatchObject({ placement: "ground", potLitres: 0 }),
+  );
+});
+
+it("saves that the rain does not reach the plant", async () => {
+  const { requests } = await startSignedIn(plantServer(), newPlant);
+  await type("Nom de la planta", "Alfàbrega");
+  await fireEvent(screen.getByRole("switch", { name: "Li toca la pluja" }), "valueChange", false);
+  await press("Desa");
+  await waitFor(() => expect(sent(requests, "POST", PLANTS)[0]?.body.rainExposed).toBe(false));
 });
 
 it("accepts '7,5' as 7.5 litres", async () => {
@@ -74,7 +84,9 @@ it("saves the plant even when the species sheet fails", async () => {
   await type("Nom de la planta", "Llimoner");
   await type("Nom científic", "Citrus limon");
   await press("Desa");
-  expect(await screen.findByText("La IA no respon ara mateix. Torna-ho a provar d'aquí a una estona.")).toBeOnTheScreen();
+  expect(
+    await screen.findByText("La IA no respon ara mateix. Torna-ho a provar d'aquí a una estona."),
+  ).toBeOnTheScreen();
   expect(screen).toHavePathname(`/plants/${plant.id}`);
 
   Object.assign(routes, server);
@@ -95,7 +107,9 @@ describe("edit", () => {
     const { requests } = await startSignedIn(plantServer(known), `/plants/${plant.id}/edit`);
     await type("Notes", "Regar-lo poc");
     await press("Desa");
-    await waitFor(() => expect(sent(requests, "PATCH", PLANT)[0]?.body).toMatchObject({ notes: "Regar-lo poc", potLitres: 40 }));
+    await waitFor(() =>
+      expect(sent(requests, "PATCH", PLANT)[0]?.body).toMatchObject({ notes: "Regar-lo poc", potLitres: 40 }),
+    );
     expect(sent(requests, "PATCH", PLANT)[0].body).not.toHaveProperty("species");
     expect(sent(requests, "POST", SPECIES)).toHaveLength(0);
   });

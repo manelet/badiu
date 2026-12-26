@@ -3,7 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
 import { Button } from "@/components/Button";
-import { Field } from "@/components/Field";
+import { Field, FieldGroup } from "@/components/Field";
 import { FormScreen } from "@/components/FormScreen";
 import { Message } from "@/components/Message";
 import { signUp } from "@/features/auth/api";
@@ -31,32 +31,34 @@ export default function SignUp() {
   return (
     <FormScreen>
       {needsInvite ? <Message text={t("needsInviteCode")} /> : null}
-      <Field label={t("name")} value={name} onChangeText={setName} autoComplete="name" />
-      <Field
-        label={t("email")}
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoComplete="email"
-        autoCorrect={false}
-        keyboardType="email-address"
-      />
-      <Field
-        label={t("password")}
-        value={password}
-        onChangeText={setPassword}
-        autoCapitalize="none"
-        autoComplete="new-password"
-        secureTextEntry
-      />
-      <Field
-        label={t("inviteCode")}
-        help={t("inviteCodeHelp")}
-        value={inviteCode}
-        onChangeText={setInviteCode}
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
+      <FieldGroup>
+        <Field label={t("name")} value={name} onChangeText={setName} autoComplete="name" />
+        <Field
+          label={t("email")}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          autoCorrect={false}
+          keyboardType="email-address"
+        />
+        <Field
+          label={t("password")}
+          value={password}
+          onChangeText={setPassword}
+          autoCapitalize="none"
+          autoComplete="new-password"
+          secureTextEntry
+        />
+        <Field
+          label={t("inviteCode")}
+          help={t("inviteCodeHelp")}
+          value={inviteCode}
+          onChangeText={setInviteCode}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      </FieldGroup>
       <Message error={tooShort ? t("passwordTooShort") : create.error} />
       <Button
         title={t("signUpSubmit")}

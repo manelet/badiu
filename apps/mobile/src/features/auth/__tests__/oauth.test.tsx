@@ -99,7 +99,7 @@ it("opens the gardens after a sign-in with Google", async () => {
   await start();
   answers({ code: "c", state: "google-state" });
   await press("Entra amb Google");
-  expect(await screen.findByText("El meu badiu")).toBeOnTheScreen();
+  expect(await screen.findByText(/Encara no tens cap jardí/)).toBeOnTheScreen();
 });
 
 it("opens sign-up with a message when a new user has no invite code", async () => {
@@ -116,7 +116,7 @@ it("opens sign-up with a message when a new user has no invite code", async () =
   answers({ code: "c2", state: "google-state" });
   await type("Codi d'invitació", "pati");
   await press("Entra amb Google");
-  expect(await screen.findByText("El meu badiu")).toBeOnTheScreen();
+  expect(await screen.findByText(/Encara no tens cap jardí/)).toBeOnTheScreen();
   expect(sent(requests, "POST", EXCHANGE)[1].body.createData).toEqual({ inviteCode: "pati" });
 });
 
