@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { Button } from "@/components/Button";
-import { formatDate } from "@/components/DateField";
+import { formatDate } from "@/lib/dates";
 import { Message } from "@/components/Message";
 import { Page } from "@/components/Page";
 import { QueryState } from "@/components/QueryState";
@@ -35,7 +35,9 @@ function Details({ plant }: { plant: Plant }) {
       <Title title={plant.nickname} subtitle={plantPlace(plant)} />
       <PhotoStrip plant={plant} />
       <Sheet plant={plant} />
-      {plant.plantedAt ? <Section title={t("plantedAt")} text={formatDate(plant.plantedAt)} color={colors.text} /> : null}
+      {plant.plantedAt ? (
+        <Section title={t("plantedAt")} text={formatDate(plant.plantedAt)} color={colors.text} />
+      ) : null}
       {plant.notes ? <Section title={t("notes")} text={plant.notes} color={colors.text} /> : null}
       <Button
         kind="plain"
