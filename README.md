@@ -43,6 +43,7 @@ pnpm test
    | Variable | Value |
    |---|---|
    | `ANTHROPIC_API_KEY` | A key of the Claude Console. Set a monthly spend limit there. |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. See *Google and Apple sign-in*. |
    | `BADIU_INVITE_CODE` | The code that a new user must write. Without it, nobody can sign up. Use a long one: it protects your AI budget. |
 
 6. Deploy. Then open the terminal of the container and create the administrator: `/pb/pocketbase superuser upsert <email> <password>`.
@@ -56,11 +57,23 @@ To restore a backup on this computer, unzip it into `apps/server/pb_data` and ru
 
 ## Google and Apple sign-in
 
-The app shows a button only for a provider that is set up in the admin page: **Collections > users > Options > OAuth2**.
-The redirect URL is the same for both: `https://<server>/api/badiu/oauth-callback`.
+The app shows a button only for a provider that is set up on the server.
 
-- **Google:** in Google Cloud, create an OAuth client of the type *Web application*.
-- **Apple:** in the Apple Developer portal, create an App ID with *Sign in with Apple*, a Services ID with the redirect URL, and a key. Make the client secret with the button in the PocketBase admin page. It is valid for 6 months at most.
+**Google**
+
+1. Open the [clients page of Google Cloud](https://console.cloud.google.com/auth/clients). For a new project, first give the name of the app and the audience **External**.
+2. Create a client of the type **Web application** with these authorized redirect URIs:
+   - `http://127.0.0.1:8190/api/badiu/oauth-callback` for this computer. Do not write `localhost`: Google compares the exact text.
+   - `https://<server>/api/badiu/oauth-callback` for Coolify
+3. Copy the client secret immediately. Google shows it one time only.
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `apps/server/.env`, and as runtime variables in Coolify. Start the server again.
+
+On this computer, start the app with `pnpm mobile --localhost`. Google does not accept the Wi-Fi address of the computer, so a real phone needs the server on Coolify.
+
+**Apple**
+
+1. In the Apple Developer portal, create an App ID with *Sign in with Apple*, a Services ID with the redirect URL `https://<server>/api/badiu/oauth-callback`, and a key.
+2. Set up the provider in the admin page: **Collections > users > Options > OAuth2**. Make the client secret with the button there. It is valid for 6 months at most.
 
 Apple client secret expires on: *not created yet*
 
@@ -75,6 +88,12 @@ eas env:set --name EXPO_PUBLIC_PB_URL --value https://<server> --environment pro
 eas build --profile phones --platform android              # gives a link to an APK
 eas build --profile phones --platform ios --auto-submit    # sends the app to TestFlight
 ```
+
+## Languages
+
+The app is in Catalan, Spanish, and English. It starts in the language of the phone, or in English if it does not have that language. The user can choose another one in the app.
+
+To add a language, add its texts in `apps/mobile/src/i18n/` and `apps/mobile/languages/`, its code in `apps/mobile/app.json`, and its name in `LANGUAGES` of `apps/server/pb_hooks/lib/identify.js`. Also add it to the species sheet in `lib/species.js`: a saved sheet has only the languages that existed when Claude wrote it.
 
 ## AI use and cost
 
