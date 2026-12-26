@@ -121,7 +121,7 @@ export const es: Translations = {
   droughtTolerant: "aguanta la sequía",
   light: "Luz",
   temperature: "Temperatura",
-  temperatureRange: "De %{min} a %{max} °C",
+  temperatureRange: "De %{min} a %{max}\u00a0°C",
   height: "Altura",
   heightUpTo: "Hasta %{height}",
   lifecycle: "Ciclo",

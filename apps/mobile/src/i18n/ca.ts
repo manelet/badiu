@@ -119,7 +119,7 @@ export const ca = {
   droughtTolerant: "aguanta la sequera",
   light: "Llum",
   temperature: "Temperatura",
-  temperatureRange: "De %{min} a %{max} °C",
+  temperatureRange: "De %{min} a %{max}\u00a0°C",
   height: "Alçada",
   heightUpTo: "Fins a %{height}",
   lifecycle: "Cicle",
