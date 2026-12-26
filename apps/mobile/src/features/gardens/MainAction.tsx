@@ -33,7 +33,7 @@ export function MainAction({ title, onPress }: Props) {
           modifiers={[
             buttonStyle(isGlassEffectAPIAvailable() ? "glassProminent" : "borderedProminent"),
             controlSize("extraLarge"),
-            font({ size: 17, weight: "semibold" }),
+            font({ textStyle: "headline" }),
             foregroundStyle(colors.onAccent),
             tint(colors.accent),
           ]}

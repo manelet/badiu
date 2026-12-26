@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import type { ColorValue } from "react-native";
+import { type ColorValue, Platform, StyleSheet, useWindowDimensions } from "react-native";
 
 type Names = Exclude<SymbolViewProps["name"], string>;
 
@@ -23,7 +23,18 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
+/** Larger icons take the place of the text. */
+const MAX_GROWTH = 1.5;
+
 /** A symbol of the system. It has no label, so use it next to a text or in a control with a label. */
 export function Icon({ name, color, size = 24 }: { name: IconName; color: ColorValue; size?: number }) {
-  return <SymbolView name={ICONS[name]} size={size} tintColor={color} />;
+  const { fontScale } = useWindowDimensions();
+  const box = size * Math.max(1, Math.min(fontScale, MAX_GROWTH));
+  // On Android a symbol is a letter, and the system makes it larger with the text.
+  const letter = Platform.OS === "android" ? box / fontScale : box;
+  return (
+    <SymbolView name={ICONS[name]} size={letter} style={[styles.box, { width: box, height: box }]} tintColor={color} />
+  );
 }
+
+const styles = StyleSheet.create({ box: { alignItems: "center", justifyContent: "center" } });
