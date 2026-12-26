@@ -145,21 +145,30 @@ The numbers are starting values _(my call)_ and need calibration with real plant
 
 ## Screens
 
+The owner approved the screens on 2026-12-26: https://claude.ai/artifact/DvxjN9ZZg3TwDiPV3oEyxF. That page shows each screen on iOS and Android, in light and dark. If this document and the page are different, the page is correct.
+
 ```
-┌─ El meu badiu ────────── 18° ☀ ┐   ┌─ Llimoner ─────────────── ⋯ ┐
-│ Avui  Dl   Dt   Dc   Dj        │   │ [        avatar photo      ] │
-│ 18°   16°  14°🌧 17°  18°       │   │ Citrus × limon · Rutaceae    │
-│                                │   │                              │
-│ Avui toca regar                │   │ 💧 Espera: demà pluja (80%)  │
-│ (o) Alfàbrega        [Regada]  │   │ ☀ Sol ple   🪴 Test 40 L      │
-│ Pots esperar                   │   │ 🍋 Collita: nov – mar        │
-│ (o) Llimoner   demà pluja 80%  │   │ Fotos  [ ][ ][ ][+]          │
-│ (o) Olivera    d'aquí a 9 dies │   │ [ Alguna cosa no va bé? ]    │
-│                          ( + ) │   │ Cures · Sòl · Notes          │
-└────────────────────────────────┘   └──────────────────────────────┘
+Sign-in ── email (sheet) ── sign-up
+My gardens ── account (sheet: language, sign-out) ── garden form
+  One garden ── add a plant (sheet) ── photo, names ── plant with two questions
+    One plant ── plant form
 ```
 
-Weather and watering parts appear in phase 2, "Alguna cosa no va bé?" in phase 3. The app is in Catalan, Spanish, and English. It follows the phone language, with English for all other languages, and the user can choose another one in the app (owner's decision, 2026-12-26). The choice is on the sign-in screen and at the bottom of the first screen _(my call)_. Visual style: system components and one green accent color _(my call)_; a real visual identity can come later.
+- With only one garden, the app opens it directly. There is no tab bar in phase 1.
+- The main action of a garden is always visible: a button at the bottom on iOS, and the floating button on Android.
+- One tap on a name saves the plant with the default values (pot, full sun, gets rain). The plant screen then asks for the place and the sun, and each answer saves itself.
+- The photo comes first on the plant screen. The actions for the photo are in a menu.
+- The weather and watering parts appear in phase 2, "Alguna cosa no va bé?" in phase 3.
+
+The app is in Catalan, Spanish, and English. It follows the phone language, with English for all other languages, and the user can choose another one in the app (owner's decision, 2026-12-26). The choice is on the sign-in screen and in the account sheet.
+
+### Visual style
+
+- **Logo:** a plant with three pink flowers in a clay pot. One vector drawing grows from a seed to flowers, and the app stops it where the moment needs it: sprout (nothing here yet), leaves (no photo), bud (the app looks for the name), flowers (saved).
+- **Color:** one green accent and a neutral background for each system. Android uses this green, not the colors of the phone.
+- **Light:** two soft circles at the top of a screen, sun from the right and leaves from the left. It is strong when something starts or grows, and quiet on lists. It is never behind forms, long texts, or a large photo.
+- **Controls:** the bars, sheets, menus, choices, and symbols of each system.
+- **Motion:** the plant and the light move only when something grows or waits. With "Reduce motion", screens fade and all else is still.
 
 ## Phases
 
