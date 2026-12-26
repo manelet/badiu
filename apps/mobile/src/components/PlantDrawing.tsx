@@ -1,4 +1,4 @@
-import { type ComponentType, type ReactNode, useEffect } from "react";
+import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import Animated, {
   Easing,
@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, {
   Circle,
+  type ColumnMajorTransformMatrix,
   Defs,
   Ellipse,
   G,
@@ -76,7 +77,8 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
   }, [windPhase, sways]);
 
   const sway = useDerivedValue(() => Math.sin(windPhase.get()) * 1.7 * Math.min(1, t.get() * 1.6));
-  const growth = { t, sway };
+  const [start] = useState(from);
+  const growth = { t, sway, start };
   const soilProps = useAnimatedProps(() => ({ cy: soil(t.get()) }));
   const seedProps = useAnimatedProps(() => seed(t.get()));
 
@@ -149,7 +151,7 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
         ))}
       </Part>
       <AnimatedEllipse animatedProps={soilProps} cx={120} fill="#4A2F23" rx={38} ry={6} />
-      <AnimatedG animatedProps={seedProps}>
+      <AnimatedG animatedProps={seedProps} opacity={0}>
         <Ellipse cx={0} cy={0} fill="#8A5A3A" rx={5} ry={7} />
       </AnimatedG>
       <Path d="M83 172H157L149.6 209.6A9 9 0 0 1 140.8 217H99.2A9 9 0 0 1 90.4 209.6Z" fill="url(#pot)" />
@@ -159,7 +161,7 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
   );
 }
 
-type Growth = { t: SharedValue<number>; sway: SharedValue<number> };
+type Growth = { t: SharedValue<number>; sway: SharedValue<number>; start: number };
 type PartProps = Growth & { matrix: (t: number, sway: number) => number[]; children: ReactNode };
 
 /**
@@ -167,9 +169,15 @@ type PartProps = Growth & { matrix: (t: number, sway: number) => number[]; child
  * It gets the numbers and not the shared values: Reanimated looks for those only in the function below,
  * and without them it draws the first frame and stops.
  */
-function Part({ t, sway, matrix, children }: PartProps) {
+function Part({ t, sway, start, matrix, children }: PartProps) {
   const animatedProps = useAnimatedProps(() => ({ matrix: matrix(t.get(), sway.get()) }));
-  return <AnimatedG animatedProps={animatedProps}>{children}</AnimatedG>;
+  // Android draws one frame before the animated values arrive.
+  const first = matrix(start, 0) as ColumnMajorTransformMatrix;
+  return (
+    <AnimatedG animatedProps={animatedProps} transform={first}>
+      {children}
+    </AnimatedG>
+  );
 }
 
 function Stem({ index, t }: { index: number; t: SharedValue<number> }) {
