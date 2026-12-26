@@ -43,7 +43,13 @@ export function usePhotoUpload(plantId: string) {
     select: ({ state }) => state,
   });
   const last = uploads.at(-1);
-  return { isPending: last?.status === "pending", error: last?.error, variables: last?.variables as Upload | undefined };
+  return {
+    isPending: last?.status === "pending",
+    error: last?.error,
+    variables: last?.variables as Upload | undefined,
+    /** The photo on the server, when it is there. */
+    photoId: (last?.data as PlantPhoto | undefined)?.id,
+  };
 }
 
 export function useDeletePhoto() {
@@ -59,23 +65,24 @@ export function useSetAvatar() {
 }
 
 const FILE_TOKEN_AGE = 90_000;
+/** One size for all screens, so the photo of the list is ready when the plant opens. */
+const SIZE = "800x0";
 
 /**
  * The address of a private photo. A token is valid for 3 minutes, so the app gets a new one after 90 seconds.
  * The cache key does not contain the token, so a new token does not download the photo again.
  */
-export function usePhotoSource(photo: PlantPhoto | null, thumb: "200x200" | "800x0") {
+export function usePhotoSource(photo: PlantPhoto) {
   const token = useQuery({
     queryKey: ["fileToken"],
     queryFn: () => pb.files.getToken(),
-    enabled: Boolean(photo),
     staleTime: FILE_TOKEN_AGE,
     refetchInterval: FILE_TOKEN_AGE,
     gcTime: 60_000,
   });
-  if (!photo || !token.data) return undefined;
+  if (!token.data) return undefined;
   return {
-    uri: pb.files.getURL(photo, photo.image, { thumb, token: token.data }),
-    cacheKey: `${photo.id}-${thumb}`,
+    uri: pb.files.getURL(photo, photo.image, { thumb: SIZE, token: token.data }),
+    cacheKey: `${photo.id}-${SIZE}`,
   };
 }
