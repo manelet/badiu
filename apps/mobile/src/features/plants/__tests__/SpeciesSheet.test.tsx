@@ -37,6 +37,13 @@ it("shows 'unknown' for toxicToPets null, not 'safe'", async () => {
   expect(screen.queryByText("No consta que sigui tòxica")).toBeNull();
 });
 
+it("reads the year to a screen reader as text", async () => {
+  await sheet();
+  expect(screen.getByLabelText("Floració: abr. – maig")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Collita: nov. – gen.")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Sembra: març – abr.")).toBeOnTheScreen();
+});
+
 it("says that the sheet comes from AI", async () => {
   await sheet();
   expect(screen.getByText(/Fitxa feta amb IA/)).toBeOnTheScreen();
@@ -45,6 +52,7 @@ it("says that the sheet comes from AI", async () => {
 it("hides the harvest when there is none", async () => {
   await sheet({ harvestMonths: [] });
   expect(screen.queryByText("Collita")).toBeNull();
+  expect(screen.getByText("Floració")).toBeOnTheScreen();
 });
 
 it("shifts harvest months by 6 in the southern hemisphere", async () => {

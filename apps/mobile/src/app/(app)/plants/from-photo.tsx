@@ -1,79 +1,113 @@
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { ActivityIndicator } from "react-native";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 
 import { Button } from "@/components/Button";
-import { FormScreen } from "@/components/FormScreen";
 import { Message } from "@/components/Message";
+import { PageTitle } from "@/components/PageTitle";
+import { PhotoPage } from "@/components/PhotoPage";
 import { CandidateList } from "@/features/identify/CandidateList";
 import { type Candidate, useIdentify } from "@/features/identify/queries";
+import { FLOWER_TIME, Waiting } from "@/features/identify/Waiting";
 import { LocalPhoto } from "@/features/photos/PhotoImage";
+import type { PickedPhoto } from "@/features/photos/pick";
 import { PickButtons } from "@/features/photos/PickButtons";
-import { useAddPhoto } from "@/features/photos/queries";
-import { PlantForm } from "@/features/plants/PlantForm";
-import type { Plant } from "@/features/plants/queries";
+import { NICKNAME_LENGTH, SCIENTIFIC_NAME_LENGTH, useSavePlant } from "@/features/plants/useSavePlant";
 import { t } from "@/i18n";
 import { errorCode } from "@/lib/errors";
-import { useColors } from "@/theme";
+import { touchSuccess } from "@/lib/haptics";
 
-/** From a photo to a saved plant: photo, possible species, form. */
+type Params = PickedPhoto & { gardenId: string };
+
+/** From a photo to a saved plant: the wait, and one tap on the correct name. */
 export default function PlantFromPhoto() {
+  const params = useLocalSearchParams<Params>();
+  if (!params.uri) return <Redirect href={{ pathname: "/plants/add", params }} />;
+  // Another photo starts again from the beginning.
+  return <Identify key={params.uri} {...params} />;
+}
+
+function Identify({ gardenId, uri, takenAt }: Params) {
   const router = useRouter();
-  const colors = useColors();
-  const { gardenId } = useLocalSearchParams<{ gardenId: string }>();
-  const identify = useIdentify();
-  const addPhoto = useAddPhoto();
-  const [form, setForm] = useState<Pick<Plant, "nickname" | "scientificName"> | null>(null);
-
-  const photo = identify.variables;
+  const photo = { uri, takenAt };
+  const identify = useIdentify(photo);
   const candidates = identify.data?.candidates ?? [];
+  const answered = candidates.length > 0;
+  const flowersAreOpen = useDelay(answered);
+
+  if (identify.isFetching || (answered && !flowersAreOpen)) return <Waiting answered={answered} uri={uri} />;
+
+  const enterByHand = () => router.replace({ pathname: "/plants/new", params: { gardenId, ...photo } });
   const limitReached = Boolean(identify.error) && errorCode(identify.error) === "ai_limit_reached";
-  const emptyForm = { nickname: "", scientificName: "" };
+  return (
+    <PhotoPage
+      photo={<LocalPhoto label={t("yourPhoto")} style={StyleSheet.absoluteFill} uri={uri} />}
+      photoHeight={330}
+      rises
+    >
+      {answered ? (
+        <Choose candidates={candidates} gardenId={gardenId} photo={photo} />
+      ) : (
+        <>
+          <Message error={identify.error} text={identify.data ? t("noPlantFound") : undefined} />
+          {identify.error && !limitReached ? <Button onPress={() => identify.refetch()} title={t("tryAgain")} /> : null}
+          {limitReached ? null : <PickButtons main={!identify.error} onPick={(next) => router.setParams(next)} />}
+        </>
+      )}
+      <Button kind="plain" onPress={enterByHand} title={t(answered ? "noneOfThese" : "enterByHand")} />
+    </PhotoPage>
+  );
+}
 
-  function choose({ commonName, scientificName }: Candidate) {
-    setForm({ nickname: commonName, scientificName });
-  }
+function Choose({ candidates, gardenId, photo }: { candidates: Candidate[]; gardenId: string; photo: PickedPhoto }) {
+  const router = useRouter();
+  const save = useSavePlant();
+  const [chosen, setChosen] = useState<Candidate>();
 
-  function enterByHand() {
-    if (photo) setForm(emptyForm);
-    else router.replace({ pathname: "/plants/new", params: { gardenId } });
-  }
-
-  function openPlant({ id }: Plant) {
-    // The upload continues on the screen of the plant, which also shows a failure.
-    if (photo) addPhoto.mutate({ plantId: id, photo, asAvatar: true });
-    router.replace({ pathname: "/plants/[plantId]", params: { plantId: id } });
+  function choose(candidate: Candidate) {
+    setChosen(candidate);
+    save.mutate(
+      {
+        garden: gardenId,
+        nickname: candidate.commonName.slice(0, NICKNAME_LENGTH),
+        scientificName: candidate.scientificName.slice(0, SCIENTIFIC_NAME_LENGTH),
+        placement: "pot",
+        potLitres: 0,
+        sun: "full",
+        rainExposed: true,
+        plantedAt: "",
+        notes: "",
+        photo,
+      },
+      {
+        onSuccess: ({ id }) => {
+          touchSuccess();
+          router.replace({ pathname: "/plants/[plantId]", params: { plantId: id, saved: "1" } });
+        },
+        onError: () => setChosen(undefined),
+      },
+    );
   }
 
   return (
-    // The key moves the page back to the top when the form opens.
-    <FormScreen key={form ? "form" : "photo"}>
-      <Stack.Screen options={{ title: t("addPlant") }} />
-      {photo ? <LocalPhoto uri={photo.uri} label={t("yourPhoto")} /> : <Message text={t("fromPhotoHelp")} />}
-
-      {form ? <PlantForm initial={{ garden: gardenId, ...form }} onSaved={openPlant} /> : null}
-
-      {!form && identify.isPending ? (
-        <>
-          <ActivityIndicator color={colors.accent} />
-          <Message text={t("identifying")} />
-        </>
-      ) : null}
-
-      {!form && candidates.length > 0 ? (
-        <CandidateList candidates={candidates} onChoose={choose} onNone={() => setForm(emptyForm)} />
-      ) : null}
-
-      {!form && !identify.isPending && candidates.length === 0 ? (
-        <>
-          <Message error={identify.error} text={identify.data ? t("noPlantFound") : undefined} />
-          {photo && identify.error && !limitReached ? (
-            <Button title={t("tryAgain")} onPress={() => identify.mutate(photo)} />
-          ) : null}
-          {limitReached ? null : <PickButtons main={!identify.error} onPick={(picked) => identify.mutate(picked)} />}
-          <Button kind="plain" title={t("enterByHand")} onPress={enterByHand} />
-        </>
-      ) : null}
-    </FormScreen>
+    <>
+      <PageTitle title={t("whichPlant")} />
+      <Message error={save.error} />
+      <CandidateList candidates={candidates} onChoose={choose} saving={chosen} />
+    </>
   );
+}
+
+/** True a moment after `start`, so that the flowers can open. Immediately when the user wants less motion. */
+function useDelay(start: boolean) {
+  const still = useReducedMotion();
+  const [startedDone] = useState(start);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!start) return;
+    const timer = setTimeout(() => setDone(true), FLOWER_TIME);
+    return () => clearTimeout(timer);
+  }, [start]);
+  return done || (start && (still || startedDone));
 }

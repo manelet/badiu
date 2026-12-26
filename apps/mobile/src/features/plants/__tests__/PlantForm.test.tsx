@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "expo-router/testing-library";
+import { act, screen, waitFor } from "expo-router/testing-library";
 import { Alert } from "react-native";
 
 import { press, startSignedIn, type } from "@/test/app";

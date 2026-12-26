@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { Linking, StyleSheet, View } from "react-native";
+import { Linking } from "react-native";
 
 import { Button } from "@/components/Button";
 import { Message } from "@/components/Message";
@@ -7,27 +7,48 @@ import { t } from "@/i18n";
 
 import { CameraDeniedError, type PickedPhoto, pickPhoto } from "./pick";
 
-type Props = { onPick: (photo: PickedPhoto) => void; busy?: boolean; main?: boolean };
+/** Opens the camera or the photo library. `onPick` is not called when the user cancels. */
+export function usePickPhoto(onPick: (photo: PickedPhoto) => void) {
+  return useMutation({ mutationFn: pickPhoto, onSuccess: (photo) => photo && onPick(photo) });
+}
 
-/** Set `main` when the photo is the main purpose of the screen. */
-export function PickButtons({ onPick, busy = false, main = false }: Props) {
-  const pick = useMutation({ mutationFn: pickPhoto, onSuccess: (photo) => photo && onPick(photo) });
-  const disabled = busy || pick.isPending;
+/** Why there is no photo. When the camera is denied, only the settings of the phone can change it. */
+export function PickError({ error }: { error: unknown }) {
   return (
     <>
-      <Message error={pick.error} />
-      {pick.error instanceof CameraDeniedError ? (
-        <Button kind="plain" title={t("openSettings")} onPress={() => void Linking.openSettings()} />
+      <Message error={error} />
+      {error instanceof CameraDeniedError ? (
+        <Button kind="plain" onPress={() => void Linking.openSettings()} title={t("openSettings")} />
       ) : null}
-      <View style={main ? styles.column : styles.line}>
-        <Button kind={main ? "main" : "plain"} title={t("takePhoto")} disabled={disabled} onPress={() => pick.mutate("camera")} />
-        <Button kind="plain" title={t("choosePhoto")} disabled={disabled} onPress={() => pick.mutate("library")} />
-      </View>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  column: { gap: 8 },
-  line: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-evenly" },
-});
+type Props = {
+  onPick: (photo: PickedPhoto) => void;
+  /** False when the screen has a more important button. */
+  main?: boolean;
+};
+
+export function PickButtons({ onPick, main = true }: Props) {
+  const pick = usePickPhoto(onPick);
+  return (
+    <>
+      <PickError error={pick.error} />
+      <Button
+        disabled={pick.isPending}
+        icon="camera"
+        kind={main ? "main" : "soft"}
+        onPress={() => pick.mutate("camera")}
+        title={t("takePhoto")}
+      />
+      <Button
+        disabled={pick.isPending}
+        icon="photos"
+        kind="soft"
+        onPress={() => pick.mutate("library")}
+        title={t("choosePhoto")}
+      />
+    </>
+  );
+}
