@@ -1,4 +1,4 @@
-import { type ComponentType, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, type Ref, useEffect } from "react";
 import { StyleSheet } from "react-native";
 import Animated, {
   Easing,
@@ -40,8 +40,17 @@ import {
   wind,
 } from "./plantShape";
 
-// The native group accepts a matrix. Only the types of the library do not have it.
-const AnimatedG = Animated.createAnimatedComponent(G as ComponentType<GProps & { matrix?: number[] }>);
+type GroupProps = GProps & { matrix?: number[]; ref?: Ref<G<unknown>> };
+
+/**
+ * A group with its place as a matrix. Reanimated changes the native `matrix`, but `G` reads only `transform`:
+ * without this, a part is not in its place in the first frame, or when React draws it again.
+ */
+function Group({ matrix, ...props }: GroupProps) {
+  return <G {...props} transform={matrix as ColumnMajorTransformMatrix} />;
+}
+
+const AnimatedGroup = Animated.createAnimatedComponent(Group);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 
@@ -77,8 +86,7 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
   }, [windPhase, sways]);
 
   const sway = useDerivedValue(() => Math.sin(windPhase.get()) * 1.7 * Math.min(1, t.get() * 1.6));
-  const [start] = useState(from);
-  const growth = { t, sway, start };
+  const growth = { t, sway };
   const soilProps = useAnimatedProps(() => ({ cy: soil(t.get()) }));
   const seedProps = useAnimatedProps(() => seed(t.get()));
 
@@ -151,9 +159,9 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
         ))}
       </Part>
       <AnimatedEllipse animatedProps={soilProps} cx={120} fill="#4A2F23" rx={38} ry={6} />
-      <AnimatedG animatedProps={seedProps} opacity={0}>
+      <AnimatedGroup animatedProps={seedProps}>
         <Ellipse cx={0} cy={0} fill="#8A5A3A" rx={5} ry={7} />
-      </AnimatedG>
+      </AnimatedGroup>
       <Path d="M83 172H157L149.6 209.6A9 9 0 0 1 140.8 217H99.2A9 9 0 0 1 90.4 209.6Z" fill="url(#pot)" />
       <Path d="M83.6 175H156.4L155 182.5H85Z" fill="#7A3B25" opacity={0.32} />
       <Rect fill="url(#rim)" height={18} rx={6.5} width={86} x={77} y={158} />
@@ -161,7 +169,7 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
   );
 }
 
-type Growth = { t: SharedValue<number>; sway: SharedValue<number>; start: number };
+type Growth = { t: SharedValue<number>; sway: SharedValue<number> };
 type PartProps = Growth & { matrix: (t: number, sway: number) => number[]; children: ReactNode };
 
 /**
@@ -169,15 +177,9 @@ type PartProps = Growth & { matrix: (t: number, sway: number) => number[]; child
  * It gets the numbers and not the shared values: Reanimated looks for those only in the function below,
  * and without them it draws the first frame and stops.
  */
-function Part({ t, sway, start, matrix, children }: PartProps) {
+function Part({ t, sway, matrix, children }: PartProps) {
   const animatedProps = useAnimatedProps(() => ({ matrix: matrix(t.get(), sway.get()) }));
-  // Android draws one frame before the animated values arrive.
-  const first = matrix(start, 0) as ColumnMajorTransformMatrix;
-  return (
-    <AnimatedG animatedProps={animatedProps} transform={first}>
-      {children}
-    </AnimatedG>
-  );
+  return <AnimatedGroup animatedProps={animatedProps}>{children}</AnimatedGroup>;
 }
 
 function Stem({ index, t }: { index: number; t: SharedValue<number> }) {
