@@ -27,7 +27,12 @@ function barItems(): Item[] {
 
 function segments() {
   return all((props) => props.onSelectionChange).map((control) => {
-    const options = control.queryAll((node) => typeof node.props.text === "string").map((node) => node.props.text);
+    const options = control
+      .queryAll((node) => typeof node.props.text === "string")
+      .map(({ props }) => ({
+        text: props.text as string,
+        value: props.modifiers.find((modifier: { $type: string }) => modifier.$type === "tag").tag,
+      }));
     return { label: control.props.testID as string, options, props: control.props };
   });
 }
@@ -50,10 +55,9 @@ export function nativeAction(name: string | RegExp): (() => void) | undefined {
   const [toggle] = all((props) => props.onIsOnChange && isIt(props.label));
   if (toggle) return () => toggle.props.onIsOnChange({ nativeEvent: { isOn: !toggle.props.isOn } });
 
-  const control = segments().find(({ options }) => options.some(isIt));
-  if (control) {
-    const selection = control.options.findIndex(isIt);
-    return () => control.props.onSelectionChange({ nativeEvent: { selection } });
+  for (const { options, props } of segments()) {
+    const segment = options.find(({ text }) => isIt(text));
+    if (segment) return () => props.onSelectionChange({ nativeEvent: { selection: segment.value } });
   }
 }
 
@@ -69,7 +73,7 @@ export function nativeNames() {
 /** The chosen option of a segmented control. */
 export function chosen(label: string) {
   const control = segments().find((one) => one.label === label);
-  return control?.options[control.props.selection];
+  return control?.options.find(({ value }) => value === control.props.selection)?.text;
 }
 
 /** The title in the bar of the screen on top. */
