@@ -22,24 +22,26 @@
 ## Files
 
 ```
-src/theme.ts                     colors for each system, light and dark
+src/theme.tsx                    colors for each system, light and dark, and for sheets
 src/lib/haptics.ts               success and selection
 src/components/
   PlantDrawing.tsx, plantShape.ts  the logo, from seed (0) to flower (1)
   Light.tsx                      the two soft circles: "quiet" or "strong"
-  Icon.tsx                       one name -> SF Symbol or Material Symbol
+  Icon.tsx, barIcons.ts          one name -> SF Symbol or Material Symbol
   Touch.tsx                      ripple on Android, spring on iOS
   Button.tsx, Field.tsx, Page.tsx, FormScreen.tsx   new style, same purpose
-  Choice.tsx                     segmented control of the system
+  Choice.tsx, DateInput.tsx, SystemSwitch.tsx       controls of the system, one file for each system
+  HeaderActions.tsx              buttons and menus of the bar
+  PhotoPage.tsx                  a large photo with a page that covers its lower part
   ZoomLink.tsx                   the only file with Link.AppleZoom
-  Sheet.tsx                      content of a bottom sheet
+  Sheet.tsx                      content and options of a bottom sheet
   StartPlant.tsx                 the plant grows over the first screen
 src/features/
-  auth/EmailForm.tsx, LanguageMenu.tsx, ProviderButtons.tsx
-  gardens/GardenCard.tsx, GardenView.tsx, MainAction.{ios,android}.tsx
+  auth/LanguageMenu.tsx, ProviderButtons.tsx
+  gardens/GardenCard.tsx, GardenView.tsx, MainAction.tsx, PlacePicker.tsx
   identify/Waiting.tsx, CandidateList.tsx, queries.ts
-  photos/PhotoPager.tsx, usePhotoActions.ts
-  plants/FirstQuestions.tsx, SpeciesSheet.tsx, YearStrip.tsx
+  photos/PhotoPager.tsx, usePlantPhotos.ts
+  plants/useSavePlant.ts, FirstQuestions.tsx, SpeciesSheet.tsx, YearStrip.tsx
 src/app/email.tsx, (app)/settings.tsx, (app)/plants/add.tsx   sheets
 ```
 
