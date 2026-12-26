@@ -76,6 +76,7 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
   }, [windPhase, sways]);
 
   const sway = useDerivedValue(() => Math.sin(windPhase.get()) * 1.7 * Math.min(1, t.get() * 1.6));
+  const growth = { t, sway };
   const soilProps = useAnimatedProps(() => ({ cy: soil(t.get()) }));
   const seedProps = useAnimatedProps(() => seed(t.get()));
 
@@ -92,9 +93,10 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
       <Gradients />
       <Ellipse cx={112} cy={217} fill="#2A1B10" opacity={0.16} rx={50} ry={6} />
       <Part
-        matrix={() => {
+        {...growth}
+        matrix={(_t, sway) => {
           "worklet";
-          return wind(sway.get());
+          return wind(sway);
         }}
       >
         {STEMS.map(({ d }, index) => (
@@ -102,10 +104,11 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
         ))}
         {LEAVES.map((shape, index) => (
           <Part
+            {...growth}
             key={`${shape.x},${shape.y}`}
-            matrix={() => {
+            matrix={(t, sway) => {
               "worklet";
-              return leaf(index, t.get(), sway.get());
+              return leaf(index, t, sway);
             }}
           >
             <Path d={leafPath(shape, -1)} fill="url(#leafDark)" />
@@ -114,27 +117,30 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
         ))}
         {FLOWERS.map(({ x, radius }, index) => (
           <Part
+            {...growth}
             key={x}
-            matrix={() => {
+            matrix={(t, sway) => {
               "worklet";
-              return flower(index, t.get(), sway.get());
+              return flower(index, t, sway);
             }}
           >
             {PETALS.map((angle) => (
               <Part
+                {...growth}
                 key={angle}
-                matrix={() => {
+                matrix={(t) => {
                   "worklet";
-                  return petal(index, angle, t.get());
+                  return petal(index, angle, t);
                 }}
               >
                 <Path d={petalPath(radius)} fill="url(#petal)" />
               </Part>
             ))}
             <Part
-              matrix={() => {
+              {...growth}
+              matrix={(t) => {
                 "worklet";
-                return eye(index, t.get());
+                return eye(index, t);
               }}
             >
               <Circle fill="#FFC95C" r={radius * 0.2} />
@@ -153,9 +159,16 @@ export function PlantDrawing({ size, stage, from = stage, fullTime = 2600, sways
   );
 }
 
-/** A part of the drawing that turns, grows, and moves. `matrix` is a worklet. */
-function Part({ matrix, children }: { matrix: () => number[]; children: ReactNode }) {
-  const animatedProps = useAnimatedProps(() => ({ matrix: matrix() }));
+type Growth = { t: SharedValue<number>; sway: SharedValue<number> };
+type PartProps = Growth & { matrix: (t: number, sway: number) => number[]; children: ReactNode };
+
+/**
+ * A part of the drawing that turns, grows, and moves. `matrix` is a worklet.
+ * It gets the numbers and not the shared values: Reanimated looks for those only in the function below,
+ * and without them it draws the first frame and stops.
+ */
+function Part({ t, sway, matrix, children }: PartProps) {
+  const animatedProps = useAnimatedProps(() => ({ matrix: matrix(t.get(), sway.get()) }));
   return <AnimatedG animatedProps={animatedProps}>{children}</AnimatedG>;
 }
 

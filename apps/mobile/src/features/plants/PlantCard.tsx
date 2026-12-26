@@ -24,7 +24,8 @@ export function PlantCard({ plant }: { plant: Plant }) {
         style={styles.card}
       >
         <ZoomSource>
-          <View style={[styles.photo, { backgroundColor: colors.tint }]}>
+          {/* The router does not accept a list of styles here. */}
+          <View style={StyleSheet.flatten([styles.photo, { backgroundColor: colors.tint }])}>
             {photo ? (
               <PhotoImage photo={photo} style={StyleSheet.absoluteFill} />
             ) : (

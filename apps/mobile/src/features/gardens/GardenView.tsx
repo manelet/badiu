@@ -81,7 +81,7 @@ export function GardenView({ gardenId, isHome = false }: Props) {
 const ios = Platform.OS === "ios";
 
 const styles = StyleSheet.create({
-  place: { fontSize: 17, lineHeight: 22, paddingHorizontal: 20 },
+  place: { fontSize: 17, lineHeight: 22, paddingHorizontal: 16 },
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",

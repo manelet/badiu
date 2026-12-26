@@ -5,7 +5,6 @@ export const ca = {
   save: "Desa",
   cancel: "Cancel·la",
   delete: "Esborra",
-  edit: "Edita",
   loading: "S'està carregant",
   back: "Enrere",
   moreOptions: "Més opcions",

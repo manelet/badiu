@@ -18,6 +18,9 @@ export default function AppLayout() {
         headerBackButtonDisplayMode: "minimal",
       }}
     >
+      {/* iOS makes the title large only when it knows it before the first frame. */}
+      <Stack.Screen name="index" options={{ headerLargeTitle: true }} />
+      <Stack.Screen name="gardens/[gardenId]/index" options={{ headerLargeTitle: true }} />
       <Stack.Screen name="settings" options={sheet} />
       <Stack.Screen name="plants/add" options={sheet} />
     </Stack>

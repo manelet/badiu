@@ -34,7 +34,9 @@ function Content({ title, children }: PropsWithChildren<{ title: string }>) {
   return (
     <ScrollView
       alwaysBounceVertical={false}
-      contentContainerStyle={[styles.content, { paddingBottom: bottom + 16 }]}
+      // iOS adds the safe area to the height of the sheet.
+      contentContainerStyle={[styles.content, { paddingBottom: ios ? 16 : bottom + 16 }]}
+      contentInsetAdjustmentBehavior="never"
       keyboardShouldPersistTaps="handled"
     >
       {/* Android has no handle for this sheet. */}

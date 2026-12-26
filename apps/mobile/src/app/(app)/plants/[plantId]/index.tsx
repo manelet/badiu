@@ -90,15 +90,13 @@ function Details({ plant, isNew }: { plant: Plant; isNew: boolean }) {
       onRefresh={refetch}
       photo={
         <ZoomTarget>
-          <View>
-            <PhotoPager
-              height={photoHeight}
-              index={photos.index}
-              items={photos.items}
-              name={plant.nickname}
-              onChange={photos.select}
-            />
-          </View>
+          <PhotoPager
+            height={photoHeight}
+            index={photos.index}
+            items={photos.items}
+            name={plant.nickname}
+            onChange={photos.select}
+          />
         </ZoomTarget>
       }
       photoHeight={photoHeight}

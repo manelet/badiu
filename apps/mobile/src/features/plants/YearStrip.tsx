@@ -50,7 +50,7 @@ export function YearStrip({ seasons }: { seasons: Season[] }) {
             </View>
             <View style={[styles.months, styles.bar, { backgroundColor: colors.fill }]}>
               {YEAR.map((month) => (
-                <View key={month} style={[styles.month, months.includes(month) && { backgroundColor: color }]} />
+                <View key={month} style={[styles.part, months.includes(month) && { backgroundColor: color }]} />
               ))}
             </View>
           </View>
@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
   period: { fontSize: 13, lineHeight: 17 },
   months: { flexGrow: 1, flexShrink: 1, flexDirection: "row" },
   month: { flex: 1, borderRadius: 9, alignItems: "center" },
+  part: { flex: 1 },
   letter: { fontSize: 12, lineHeight: 18, fontWeight: "500" },
   bar: { height: 12, borderRadius: 6, overflow: "hidden", flexBasis: "auto" },
 });

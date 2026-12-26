@@ -1,5 +1,6 @@
 import { Link, type LinkProps } from "expo-router";
 import type { ReactElement } from "react";
+import { View } from "react-native";
 
 // `Link.AppleZoom` is an alpha API. If it makes problems, return only the children in the last two components:
 // iOS then opens the screen with the normal push, as Android and iOS 17 do.
@@ -20,5 +21,10 @@ export function ZoomSource({ children }: { children: ReactElement }) {
 
 /** The place in the next screen where the photo arrives. */
 export function ZoomTarget({ children }: { children: ReactElement }) {
-  return <Link.AppleZoomTarget>{children}</Link.AppleZoomTarget>;
+  return (
+    <Link.AppleZoomTarget>
+      {/* The native view shows only one child. Without `collapsable`, React Native removes this wrapper. */}
+      <View collapsable={false}>{children}</View>
+    </Link.AppleZoomTarget>
+  );
 }

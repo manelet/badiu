@@ -7,7 +7,6 @@ export const en: Translations = {
   save: "Save",
   cancel: "Cancel",
   delete: "Delete",
-  edit: "Edit",
   loading: "Loading",
   back: "Back",
   moreOptions: "More options",
