@@ -2,6 +2,12 @@
 
 // Each handler runs in isolation, so it must load its own library files.
 
+onBootstrap((e) => {
+  e.next()
+  const { setUpGoogle } = require(`${__hooks}/lib/google.js`)
+  setUpGoogle(e.app)
+})
+
 // Runs for email, Google, and Apple: PocketBase sends all three through this event.
 onRecordCreateRequest((e) => {
   const { isValidInvite } = require(`${__hooks}/lib/invite.js`)
@@ -43,7 +49,7 @@ routerAdd(
   $apis.requireAuth("users"),
 )
 
-// Google and Apple accept only an https address, so they send the user here and this route opens the app.
+// Google and Apple accept only a web address, so they send the user here and this route opens the app.
 // Google uses GET. Apple uses a form POST. The app checks the state and has the secret verifier for the code.
 for (const method of ["GET", "POST"]) {
   routerAdd(method, "/api/badiu/oauth-callback", (e) => {

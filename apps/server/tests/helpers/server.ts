@@ -21,6 +21,8 @@ export type TestServer = {
   signUp(email: string): Promise<PocketBase>;
   /** Changes the database directly, for values that the API protects. */
   sql(statement: string): void;
+  /** Starts again with the same data and other variables. */
+  restart(env: Record<string, string>): Promise<TestServer>;
   stop(): Promise<void>;
 };
 
@@ -66,9 +68,9 @@ async function serve(paths: string[], options: { env: NodeJS.ProcessEnv }, attem
   throw new Error(`PocketBase did not start:\n${log}`);
 }
 
-/** Starts a real PocketBase with our hooks and migrations and an empty database. */
-export async function startServer(env: Record<string, string> = {}): Promise<TestServer> {
-  const dir = await mkdtemp(join(tmpdir(), "badiu-pb-"));
+/** Starts a real PocketBase with our hooks and migrations. The database is empty, unless it gets a folder. */
+export async function startServer(env: Record<string, string> = {}, savedDir?: string): Promise<TestServer> {
+  const dir = savedDir ?? (await mkdtemp(join(tmpdir(), "badiu-pb-")));
   const paths = [
     `--dir=${dir}`,
     `--hooksDir=${join(root, "pb_hooks")}`,
@@ -81,13 +83,11 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
   await createAdmin(paths, options.env);
 
   const { url, child } = await serve(paths, options);
-  const stop = async () => {
-    if (child.exitCode === null && child.signalCode === null) {
-      const exited = new Promise((done) => child.once("exit", done));
-      child.kill();
-      await exited;
-    }
-    await rm(dir, { recursive: true, force: true });
+  const exit = async () => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const exited = new Promise((done) => child.once("exit", done));
+    child.kill();
+    await exited;
   };
 
   const admin = client(url);
@@ -96,7 +96,14 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
   return {
     url,
     admin,
-    stop,
+    async restart(changes) {
+      await exit();
+      return startServer(changes, dir);
+    },
+    async stop() {
+      await exit();
+      await rm(dir, { recursive: true, force: true });
+    },
     sql(statement) {
       const db = new DatabaseSync(join(dir, "data.db"));
       db.exec(`PRAGMA busy_timeout = 5000; ${statement}`);
