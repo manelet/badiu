@@ -6,7 +6,7 @@ import { startServer, type TestServer } from "./helpers/server";
 const text = { commonName: "Llimoner", description: "Arbre fruiter.", careNotes: "Protegeix-lo del fred.", soil: "Drenat" };
 const profile = {
   family: "Rutaceae",
-  texts: { ca: text, es: { ...text, commonName: "Limonero" } },
+  texts: { ca: text, es: { ...text, commonName: "Limonero" }, en: { ...text, commonName: "Lemon tree" } },
   waterNeed: "moderate",
   droughtTolerant: false,
   sunNeed: "full",
@@ -51,6 +51,13 @@ it("creates a species once and then uses the saved one", async () => {
   expect(first).toMatchObject({ key: "citrus limon", scientificName: "Citrus limon", profile });
   expect((await species("Citrus limon")).id).toBe(first.id);
   expect(claude.requests).toHaveLength(1);
+});
+
+it("asks for the texts in all languages of the app", async () => {
+  answer("Citrus limon");
+  await species("Citrus limon");
+  const [profileSchema] = claude.requests[0].output_config.format.schema.properties.profile.anyOf;
+  expect(profileSchema.properties.texts.required).toEqual(["ca", "es", "en"]);
 });
 
 it("finds the same species for different spellings", async () => {

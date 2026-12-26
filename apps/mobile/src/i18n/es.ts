@@ -9,6 +9,7 @@ export const es: Translations = {
   delete: "Borra",
   edit: "Edita",
   loading: "Cargando",
+  language: "Idioma",
 
   email: "Correo electrónico",
   password: "Contraseña",

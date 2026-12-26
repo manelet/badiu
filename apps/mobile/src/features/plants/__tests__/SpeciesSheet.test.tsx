@@ -19,6 +19,9 @@ it("shows care texts in the app language", async () => {
   phone.locale = "es";
   await sheet();
   expect(screen.getByText("Protégelo del frío.")).toBeOnTheScreen();
+  phone.locale = "en";
+  await sheet();
+  expect(screen.getByText("Protect it from the cold.")).toBeOnTheScreen();
 });
 
 it("shows if the plant is toxic to pets", async () => {

@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import { Button } from "@/components/Button";
+import { LanguageChoice } from "@/components/LanguageChoice";
 import { Message } from "@/components/Message";
 import { Page } from "@/components/Page";
 import { QueryState } from "@/components/QueryState";
@@ -23,6 +24,7 @@ export default function Home() {
       <Content gardens={gardens} onAdd={addGarden} />
       <View style={styles.footer}>
         {gardens.data?.length ? <Button kind="plain" title={t("newGarden")} onPress={addGarden} /> : null}
+        <LanguageChoice />
         <Button kind="plain" title={t("signOut")} onPress={signOut} />
       </View>
     </Page>

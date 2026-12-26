@@ -2,9 +2,9 @@ import { locale, t } from "@/i18n";
 
 import type { Plant } from "./queries";
 
-/** 7.5 -> "7,5": Catalan and Spanish use a decimal comma. */
+/** 7.5 -> "7,5" in Catalan and Spanish, and "7.5" in English. */
 export function formatNumber(value: number) {
-  return String(value).replace(".", ",");
+  return locale === "en" ? String(value) : String(value).replace(".", ",");
 }
 
 export function plantSubtitle(plant: Plant) {

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { FormScreen } from "@/components/FormScreen";
+import { LanguageChoice } from "@/components/LanguageChoice";
 import { Message } from "@/components/Message";
 import { requestPasswordReset, signIn } from "@/features/auth/api";
 import { ProviderButtons } from "@/features/auth/ProviderButtons";
@@ -68,6 +69,7 @@ export default function SignIn() {
       <ProviderButtons onNeedsInvite={() => router.push({ pathname: "/sign-up", params: { needsInvite: "1" } })} />
       <Button kind="plain" title={t("signUp")} onPress={() => router.push("/sign-up")} />
       <Button kind="plain" title={t("forgotPassword")} busy={reset.isPending} onPress={forgotPassword} />
+      <LanguageChoice />
     </FormScreen>
   );
 }

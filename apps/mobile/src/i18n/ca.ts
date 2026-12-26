@@ -7,6 +7,7 @@ export const ca = {
   delete: "Esborra",
   edit: "Edita",
   loading: "S'està carregant",
+  language: "Idioma",
 
   email: "Correu electrònic",
   password: "Contrasenya",

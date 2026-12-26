@@ -2,7 +2,7 @@ const { aiError } = require("./errors.js")
 const { askWithinLimit } = require("./quota.js")
 
 const MAX_CANDIDATES = 3
-const LANGUAGES = { ca: "Catalan", es: "Spanish" }
+const LANGUAGES = { ca: "Catalan", es: "Spanish", en: "English" }
 
 const SYSTEM = `You identify garden plants from one photo for people who look after a patio or a garden.
 
@@ -48,7 +48,7 @@ function isJpeg(image) {
 function identifyPlant(app, user, { image, locale }) {
   if (!isJpeg(image)) throw aiError("invalid_image")
 
-  const language = LANGUAGES[locale] || LANGUAGES.ca
+  const language = LANGUAGES[locale] || LANGUAGES.en
   const answer = askWithinLimit(app, user, "identify", {
     system: SYSTEM,
     schema: SCHEMA,

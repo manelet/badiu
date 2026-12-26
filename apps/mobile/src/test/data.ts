@@ -18,6 +18,7 @@ export const profile: Profile = {
   texts: {
     ca: { commonName: "Llimoner", description: "Arbre fruiter.", careNotes: "Protegeix-lo del fred.", soil: "Ben drenat" },
     es: { commonName: "Limonero", description: "Árbol frutal.", careNotes: "Protégelo del frío.", soil: "Bien drenado" },
+    en: { commonName: "Lemon tree", description: "Fruit tree.", careNotes: "Protect it from the cold.", soil: "Well drained" },
   },
   waterNeed: "moderate",
   droughtTolerant: false,

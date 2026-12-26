@@ -5,7 +5,7 @@ const SYSTEM = `You write species sheets for a gardening app. The users look aft
 
 Set found to false and profile to null when the name is not the name of a real plant. Correct small spelling errors and replace synonyms: acceptedName is the accepted botanical name now, without the author. Keep a variety or subspecies when the name has one. When the name is only a genus, describe the species of that genus that is most common in gardens, and keep the genus as acceptedName.
 
-- texts: write ca in Catalan and es in Spanish, in a natural and friendly tone.
+- texts: write ca in Catalan, es in Spanish, and en in English, in a natural and friendly tone.
   - commonName: the name that gardeners use.
   - description: at most 40 words about its appearance and use.
   - careNotes: at most 80 words of practical advice about light, cold, pruning, and feeding.
@@ -31,7 +31,7 @@ const texts = object({ commonName: text, description: text, careNotes: text, soi
 
 const PROFILE = object({
   family: text,
-  texts: object({ ca: texts, es: texts }),
+  texts: object({ ca: texts, es: texts, en: texts }),
   waterNeed: { type: "string", enum: ["low", "moderate", "high"] },
   droughtTolerant: { type: "boolean" },
   sunNeed: { type: "string", enum: ["full", "partial", "shade"] },

@@ -2,12 +2,13 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from "@tansta
 import type { RecordModel } from "pocketbase";
 
 import type { PlantPhoto } from "@/features/photos/avatar";
+import type { Locale } from "@/i18n";
 import { pb } from "@/lib/pocketbase";
 
 export type SpeciesTexts = { commonName: string; description: string; careNotes: string; soil: string };
 export type Profile = {
   family: string;
-  texts: { ca: SpeciesTexts; es: SpeciesTexts };
+  texts: Record<Locale, SpeciesTexts>;
   waterNeed: "low" | "moderate" | "high";
   droughtTolerant: boolean;
   sunNeed: "full" | "partial" | "shade";

@@ -61,13 +61,12 @@ it("sends the photo to Claude and returns candidates", async () => {
 });
 
 it("asks for names in the language of the app", async () => {
-  claude.reply(message({ isPlant: true, candidates: [lemon] }));
-  claude.reply(message({ isPlant: true, candidates: [lemon] }));
-  await identify(pb, photo, "ca");
-  await identify(pb, photo, "es");
-  const texts = claude.requests.map((request) => request.messages[0].content[1].text);
-  expect(texts[0]).toContain("Catalan");
-  expect(texts[1]).toContain("Spanish");
+  const languages = { ca: "Catalan", es: "Spanish", en: "English", fr: "English" };
+  for (const [locale, name] of Object.entries(languages)) {
+    claude.reply(message({ isPlant: true, candidates: [lemon] }));
+    await identify(pb, photo, locale);
+    expect(claude.requests.at(-1)!.messages[0].content[1].text).toContain(name);
+  }
 });
 
 it("returns no candidates when isPlant is false", async () => {

@@ -2,6 +2,8 @@
 const mockKeychain = new Map<string, string>();
 
 jest.mock("expo-secure-store", () => ({
+  getItem: (key: string) => mockKeychain.get(key) ?? null,
+  setItem: (key: string, value: string) => void mockKeychain.set(key, value),
   getItemAsync: async (key: string) => mockKeychain.get(key) ?? null,
   setItemAsync: async (key: string, value: string) => void mockKeychain.set(key, value),
   deleteItemAsync: async (key: string) => void mockKeychain.delete(key),
@@ -13,6 +15,8 @@ jest.mock("expo-localization", () => ({
 }));
 
 beforeEach(() => mockKeychain.clear());
+
+jest.mock("expo", () => ({ ...jest.requireActual("expo"), reloadAppAsync: jest.fn() }));
 
 jest.mock("expo-network", () => ({ addNetworkStateListener: () => ({ remove() {} }) }));
 

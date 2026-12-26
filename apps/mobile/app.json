@@ -11,7 +11,7 @@
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "cat.badiu.app",
       "infoPlist": {
-        "CFBundleDevelopmentRegion": "ca",
+        "CFBundleDevelopmentRegion": "en",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -42,14 +42,15 @@
           "supportsRTL": false,
           "supportedLocales": [
             "ca",
-            "es"
+            "es",
+            "en"
           ]
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "badiu fa servir la ubicació per saber on és el teu jardí i quin temps hi fa.",
+          "locationWhenInUsePermission": "badiu uses your location to know where your garden is and what the weather is like there.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "motionUsagePermission": false
@@ -58,8 +59,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "badiu fa servir les teves fotos per afegir-les a les plantes.",
-          "cameraPermission": "badiu fa servir la càmera per fotografiar les teves plantes.",
+          "photosPermission": "badiu uses your photos to add them to your plants.",
+          "cameraPermission": "badiu uses the camera to take photos of your plants.",
           "microphonePermission": false
         }
       ],
@@ -71,7 +72,8 @@
     },
     "locales": {
       "ca": "./languages/ca.json",
-      "es": "./languages/es.json"
+      "es": "./languages/es.json",
+      "en": "./languages/en.json"
     }
   }
 }
