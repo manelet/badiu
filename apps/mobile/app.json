@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "badiu",
+    "slug": "badiu",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "badiu",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "cat.badiu.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "cat.badiu.app"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2F7D4F",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false,
+          "supportedLocales": [
+            "ca",
+            "es",
+            "en"
+          ]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "badiu uses your location to know where your garden is and what the weather is like there.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "badiu uses your photos to add them to your plants.",
+          "cameraPermission": "badiu uses the camera to take photos of your plants.",
+          "microphonePermission": false
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "locales": {
+      "ca": "./languages/ca.json",
+      "es": "./languages/es.json",
+      "en": "./languages/en.json"
+    }
+  }
+}

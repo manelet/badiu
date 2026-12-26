@@ -6,14 +6,16 @@
 
 **Architecture:** The Expo app talks to one PocketBase server. Gardens, plants, and photos go through the PocketBase SDK and are protected by access rules. Calls to Claude go through `/api/badiu/*` routes in `pb_hooks`, so the key stays on the server.
 
-**Tech Stack:** Expo SDK 58, expo-router, TanStack Query 5, PocketBase 0.40.6 (JS SDK 0.29), Claude API over HTTP, pnpm workspace, vitest (server), jest-expo and React Native Testing Library 14 (app).
+**Tech Stack:** Expo SDK 58, expo-router, TanStack Query 5, PocketBase 0.43.3 (JS SDK 0.29), Claude API over HTTP, pnpm workspace, vitest (server), jest-expo and React Native Testing Library 14 (app).
 
 **Spec:** `docs/superpowers/specs/2026-12-25-badiu-design.md`. Field lists and access rules are in its "Data model" section; copy them exactly.
+
+> **Folders moved on 2026-12-26:** `app/` is now `apps/mobile/`, and `server/` is now `apps/server/`. Tasks 1 to 8 keep the old names.
 
 ## Global Constraints
 
 - Create the app with `--template default@sdk-58`. Add Expo packages only with `npx expo install`.
-- PocketBase is 0.40.6 on every machine and in the Docker image. The local Homebrew version is 0.38.0 and must be upgraded first.
+- PocketBase is 0.43.3 everywhere. `server/scripts/get-pocketbase.sh` downloads it to `server/.bin/` from `https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/` (the project left GitHub after 0.40.6) and checks its SHA-256. Versions before 0.43.2 have a file-handling security defect, so do not use the Homebrew copy.
 - Node 22.13 or later on the 22 line, or 24.3 or later on the 24 line.
 - No secret in `app/`. Only `EXPO_PUBLIC_PB_URL` is public.
 - Every visible string comes from `app/src/i18n`. `ca` is the default; `es` has the same keys.
@@ -75,8 +77,8 @@ Tests for the app go in `app/src/**/__tests__/`, never in `src/app/`, because ex
 - Produces: `startServer(env?: Record<string, string>): Promise<TestServer>`, where `TestServer = { url: string; admin: PocketBase; signUp(email: string): Promise<PocketBase>; stop(): Promise<void> }`. The default env has `BADIU_INVITE_CODE=pati`.
 - Produces: error code `invalid_invite_code` at `response.data.inviteCode.code`.
 
-- [ ] **Step 1: Prepare the repository.** Run `git init`, `brew upgrade pocketbase`, and `pocketbase --version` (expected: `0.40.6`). Workspace packages: `app`, `server`. Ignore `node_modules`, `pb_data`, `.env*`, `app/ios`, `app/android`, `.expo`.
-- [ ] **Step 2: Write `startServer`.** It uses a new temporary `--dir`, a free port, `--hooksDir` and `--migrationsDir` from `server/`, and the binary from `POCKETBASE_BIN` or `pocketbase`. Create the superuser with `pocketbase superuser upsert` before `serve`. Wait for `GET /api/health`.
+- [ ] **Step 1: Prepare the repository.** Run `git init`. Write `server/scripts/get-pocketbase.sh`, run it, and run `server/.bin/pocketbase --version` (expected: `0.43.3`). Workspace packages: `app`, `server`. Ignore `node_modules`, `pb_data`, `.env*`, `app/ios`, `app/android`, `.expo`.
+- [ ] **Step 2: Write `startServer`.** It uses a new temporary `--dir`, a free port, `--hooksDir` and `--migrationsDir` from `server/`, and the binary from `POCKETBASE_BIN` or `server/.bin/pocketbase`. Create the superuser with `pocketbase superuser upsert` before `serve`. Wait for `GET /api/health`.
 - [ ] **Step 3: Write the failing tests.**
 
 ```ts
@@ -386,14 +388,14 @@ it("opens sign-up with a message when a new user has no invite code") // invalid
 Needs the owner: access to their Coolify server, a private Git repository that Coolify can read, a host name that points to the server, an Expo account, an Apple Developer account, a Google Cloud project, and an Anthropic API key. Do not create accounts or paid resources without the owner's confirmation.
 
 **Files:**
-- Create: `server/Dockerfile`, `server/.dockerignore`, `app/eas.json`, `README.md`
+- Create: `apps/server/Dockerfile`, `apps/server/.dockerignore`, `apps/mobile/eas.json`, `README.md`
 
-- [ ] **Step 1: Write the Dockerfile.** Alpine, PocketBase 0.40.6 from the GitHub release with its checksum verified, `pb_hooks` and `pb_migrations` copied in, data in `/pb/pb_data`, command `serve --http=0.0.0.0:8090`, and a `HEALTHCHECK` that calls `/api/health` with `wget`. Run `docker build` and `docker run`. Expected: the container becomes `healthy`.
-- [ ] **Step 2: Create the application in Coolify.** Build pack Dockerfile, Base Directory `/server`, Ports Exposes `8090`, domain `https://<server>`, and a Volume Mount with Destination Path `/pb/pb_data`. Runtime variables: `ANTHROPIC_API_KEY`, `BADIU_INVITE_CODE`. Leave the dashboard health check off, because it replaces the one in the Dockerfile.
+- [ ] **Step 1: Write the Dockerfile.** Alpine, PocketBase 0.43.3 through `get-pocketbase.sh`, `pb_hooks` and `pb_migrations` copied in, data in `/pb/pb_data`, command `serve --http=0.0.0.0:8090`, and a `HEALTHCHECK` that calls `/api/health` with `wget`. Run `docker build` and `docker run`. Expected: the container becomes `healthy`.
+- [ ] **Step 2: Create the application in Coolify.** Build pack Dockerfile, Base Directory `/apps/server`, Ports Exposes `8090`, domain `https://<server>`, and a Volume Mount with Destination Path `/pb/pb_data`. Runtime variables: `ANTHROPIC_API_KEY`, `BADIU_INVITE_CODE`. Leave the dashboard health check off, because it replaces the one in the Dockerfile.
 - [ ] **Step 3: Turn off rolling updates.** Set Container naming to "Consistent name (no rolling updates)". By default, Coolify runs the old and the new container together during an update, and two PocketBase processes must not use the same SQLite files. The cost is an interruption of a few seconds for each deployment.
 - [ ] **Step 4: Check that the data survives.** Deploy, create a user, and deploy again. Expected: the user still exists, and only one container used the volume at any time.
 - [ ] **Step 5: Set up PocketBase in its admin page:** superuser, SMTP for password reset, a daily backup that keeps 7 copies, and rate limits for the auth routes. Set the trusted proxy header to `X-Forwarded-For`; otherwise all users share the address of the Coolify proxy and one rate limit. If the owner has S3 storage, send the backups there, so a copy exists outside the server.
-- [ ] **Step 6: Set up the providers.** Google: a web client with the redirect URL `https://<server>/api/badiu/oauth-callback`. Apple: an App ID, a Services ID with the same URL, and a key; create the client secret in the PocketBase admin page and write its expiry date in the README.
+- [ ] **Step 6: Set up the providers.** Google: a web client with the redirect URL `https://<server>/api/badiu/oauth-callback`; put its ID and secret in the runtime variables `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Apple: an App ID, a Services ID with the same URL, and a key; create the client secret in the PocketBase admin page and write its expiry date in the README.
 - [ ] **Step 7: Build the apps.** `eas build` with an internal profile: an APK for Android and TestFlight for iOS.
 - [ ] **Step 8: Check on one iPhone and one Android phone.** Sign up with email, Google, and Apple; create a garden; add a plant from a photo; sign in as a second user and make sure that no data of the first is visible. Restore yesterday's backup into a local PocketBase and open it.
 - [ ] **Step 9: Commit** `chore: add deployment and build configuration`.

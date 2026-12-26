@@ -1,0 +1,19 @@
+{
+  "cli": {
+    "version": ">=20.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "phones": {
+      "environment": "production",
+      "autoIncrement": true,
+      "android": {
+        "distribution": "internal",
+        "buildType": "apk"
+      }
+    }
+  },
+  "submit": {
+    "phones": {}
+  }
+}

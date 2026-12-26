@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "badiu usa la cámara para fotografiar tus plantas.",
+    "NSPhotoLibraryUsageDescription": "badiu usa tus fotos para añadirlas a las plantas.",
+    "NSLocationWhenInUseUsageDescription": "badiu usa la ubicación para saber dónde está tu jardín y qué tiempo hace."
+  }
+}

@@ -1,0 +1,5 @@
+# Only the files that the image needs.
+*
+!pb_hooks
+!pb_migrations
+!scripts/get-pocketbase.sh

@@ -1,6 +1,6 @@
 # badiu: design
 
-Status: **waiting for approval**. Items marked _(my call)_ were not requested; they are proposals that can be changed.
+Status: **approved on 2026-12-25**. Items marked _(my call)_ were not requested; they can still be changed.
 
 ## Why
 
@@ -30,7 +30,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 
 ## Constraints
 
-- Expo SDK 58 (`~58.1.5`, React Native 0.88.2, React 19.3.0), TanStack Query 5, PocketBase 0.40.6.
+- Expo SDK 58 (`~58.1.5`, React Native 0.88.2, React 19.3.0), TanStack Query 5, PocketBase 0.43.3.
 - PocketBase is pre-1.0 and its documentation does not recommend it for critical production apps. This is acceptable for a private app. The version is pinned and backups run daily.
 - Open-Meteo's free service is only for non-commercial apps without subscriptions or advertisements: under 10,000 calls a day, attribution required (CC BY 4.0).
 - The server runs on the owner's Coolify, as one container with one persistent volume. Rolling updates are off, because two containers must not use the same SQLite files.
@@ -76,7 +76,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 
 - The app reads and writes gardens, plants, and photos directly through the PocketBase SDK. Access rules protect the data.
 - Everything that needs a secret key or a calculation is a `/api/badiu/*` route or a scheduled job.
-- Repository: `app/` (Expo) and `server/` (PocketBase), one pnpm workspace.
+- Repository: one pnpm monorepo. `apps/mobile` (Expo) and `apps/server` (PocketBase) now, and later the marketing page and other services in `apps/`. Code that two of them share goes in `packages/`.
 
 ## Data model
 
@@ -86,7 +86,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 |---|---|---|
 | `users` | PocketBase defaults + `aiDailyLimit` (integer, 20 on creation) | 1 |
 | `gardens` | `name` (required, max 80), `owner`, `latitude`, `longitude` (rounded to 2 decimals, about 1 km), `placeName`, `timezone` | 1 |
-| `species` | `key` (unique: lowercase genus + epithet), `scientificName`, `profile` (JSON, below) | 1 |
+| `species` | `key` (unique: lowercase genus + epithet, plus a variety or subspecies), `scientificName`, `profile` (JSON, below) | 1 |
 | `plants` | `garden`, `species` (optional), `nickname` (required, max 80), `scientificName` (max 120), `placement` (`ground` \| `pot`), `potLitres` (number), `sun` (`full` \| `partial` \| `shade`), `rainExposed` (bool), `plantedAt` (date), `notes` (max 2000), `avatar` (optional relation to `plant_photos`, no cascade) | 1 |
 | `plant_photos` | `plant`, `image` (protected file, JPEG/PNG/WebP, max 5 MB, thumbs `200x200` and `800x0`), `takenAt` | 1 |
 | `ai_usage` | `user`, `kind` (`identify` \| `species` \| `diagnose` \| `suggest`), `status` (`started` \| `ok` \| `failed`), `inputTokens`, `outputTokens` | 1 |
@@ -94,7 +94,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 | `diagnoses` | defined in the phase 3 plan | 3 |
 | `suggestions` | defined in the phase 4 plan | 4 |
 
-**Species profile.** Created once per species by Claude, then shared by all users: `family`, `texts.ca` and `texts.es` (each with `commonName`, `description`, `careNotes`, `soil`), `waterNeed` (`low` \| `moderate` \| `high`), `droughtTolerant`, `sunNeed` (`full` \| `partial` \| `shade`), `minTempC`, `maxTempC`, `maxHeightCm`, `lifecycle` (`annual` \| `biennial` \| `perennial`), `evergreen`, `edible`, `toxicToPets` (true, false, or null when unknown), and `sowingMonths`, `floweringMonths`, `harvestMonths` (1 to 12, northern hemisphere).
+**Species profile.** Created once per species by Claude, then shared by all users: `family`, `texts.ca`, `texts.es`, and `texts.en` (each with `commonName`, `description`, `careNotes`, `soil`), `waterNeed` (`low` \| `moderate` \| `high`), `droughtTolerant`, `sunNeed` (`full` \| `partial` \| `shade`), `minTempC`, `maxTempC`, `maxHeightCm`, `lifecycle` (`annual` \| `biennial` \| `perennial`), `evergreen`, `edible`, `toxicToPets` (true, false, or null when unknown), and `sowingMonths`, `floweringMonths`, `harvestMonths` (1 to 12, northern hemisphere).
 
 ### Access rules (checked against a real PocketBase on 2026-12-25)
 
@@ -108,7 +108,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 ## Accounts
 
 - Sign-up needs an invite code (`BADIU_INVITE_CODE` on the server) _(my call)_. This stops unknown people from spending the AI budget. One hook covers email, Google, and Apple, because PocketBase sends all three through the same record-create event.
-- Google and Apple use the browser flow on both platforms: the app opens the provider page, the provider returns to `https://<server>/api/badiu/oauth-callback`, and that route redirects to `badiu://oauth`. The route accepts GET (Google) and POST (Apple).
+- Google and Apple use the browser flow on both platforms: the app opens the provider page, the provider returns to `https://<server>/api/badiu/oauth-callback`, and that route redirects to `badiu://oauth`. The route accepts GET (Google) and POST (Apple). The Google client comes from `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server; the Apple client comes from the admin page.
 - The Apple client secret expires after 6 months at most and must be created again.
 
 ## AI
@@ -116,7 +116,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 - Model `claude-opus-5-6`, effort `medium`, structured JSON output, set on the server by `BADIU_CLAUDE_MODEL`. This model needs 30-day data retention at Anthropic.
 - Photos are reduced to 1024 px on the long edge before they are sent (about 1,000 tokens).
 - Estimated cost, not measured: about $0.03 to $0.05 for one identification, and about $0.05 once for each new species. Prices are $4 / $20 per million input / output tokens.
-- Each user has 20 AI calls a day _(my call)_. A species that is already in the database costs nothing.
+- Each user has 20 AI calls a day _(my call)_. Failed calls do not count. A species that is already in the database costs nothing.
 - If Claude declines or fails, the user keeps the photo and can add the plant manually.
 
 ## Watering (phase 2)
@@ -159,7 +159,7 @@ The numbers are starting values _(my call)_ and need calibration with real plant
 └────────────────────────────────┘   └──────────────────────────────┘
 ```
 
-Weather and watering parts appear in phase 2, "Alguna cosa no va bé?" in phase 3. The app is in Catalan and Spanish and follows the phone language, with Catalan as the default _(my call)_. Visual style: system components and one green accent color _(my call)_; a real visual identity can come later.
+Weather and watering parts appear in phase 2, "Alguna cosa no va bé?" in phase 3. The app is in Catalan, Spanish, and English. It follows the phone language, with English for all other languages, and the user can choose another one in the app (owner's decision, 2026-12-26). The choice is on the sign-in screen and at the bottom of the first screen _(my call)_. Visual style: system components and one green accent color _(my call)_; a real visual identity can come later.
 
 ## Phases
 
@@ -172,4 +172,4 @@ Each phase gives a usable app and has its own plan.
 
 ## Left to the builder
 
-Component structure inside each feature, exact Catalan and Spanish text, spacing and icons, and the wording of the Claude prompts within the schemas above.
+Component structure inside each feature, exact Catalan, Spanish, and English text, spacing and icons, and the wording of the Claude prompts within the schemas above.

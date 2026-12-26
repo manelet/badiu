@@ -1,0 +1,16 @@
+{
+  "name": "@badiu/server",
+  "private": true,
+  "scripts": {
+    "setup": "sh scripts/get-pocketbase.sh .bin",
+    "dev": "sh scripts/dev.sh",
+    "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "pocketbase": "^0.29.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
