@@ -12,6 +12,8 @@ export function MaterialHost(props: HostProps) {
     onPrimaryContainer: colors.onTint,
     secondaryContainer: colors.tint,
     onSecondaryContainer: colors.onTint,
+    tertiaryContainer: colors.tint,
+    onTertiaryContainer: colors.onTint,
     onSurface: colors.text,
     onSurfaceVariant: colors.muted,
     outline: colors.muted,

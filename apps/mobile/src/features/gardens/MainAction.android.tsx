@@ -19,7 +19,12 @@ export function MainAction({ title, onPress }: Props) {
       <MaterialHost matchContents>
         <ExtendedFloatingActionButton containerColor={colors.tint} onClick={onPress}>
           <ExtendedFloatingActionButton.Icon>
-            <Icon source={require("@expo/material-symbols/photo_camera.xml")} tint={colors.onTint} />
+            {/* Material hides the text of this button from TalkBack, so the icon has the name. */}
+            <Icon
+              contentDescription={title}
+              source={require("@expo/material-symbols/photo_camera.xml")}
+              tint={colors.onTint}
+            />
           </ExtendedFloatingActionButton.Icon>
           <ExtendedFloatingActionButton.Text>
             <Text color={colors.onTint}>{title}</Text>

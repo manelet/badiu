@@ -1,5 +1,6 @@
 import { DatePickerDialog } from "@expo/ui/jetpack-compose";
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { t } from "@/i18n";
 import { formatDate, toServerDate } from "@/lib/dates";
@@ -20,7 +21,9 @@ export function DateInput({ value, onChange }: DateInputProps) {
 
   return (
     <>
-      <Button kind="plain" onPress={() => setOpen(true)} title={formatDate(toServerDate(value))} />
+      <View style={styles.date}>
+        <Button kind="plain" onPress={() => setOpen(true)} title={formatDate(toServerDate(value))} />
+      </View>
       {open ? (
         <MaterialHost>
           <DatePickerDialog
@@ -36,3 +39,6 @@ export function DateInput({ value, onChange }: DateInputProps) {
     </>
   );
 }
+
+// The space inside a plain button is not visible, so its text goes to the edge.
+const styles = StyleSheet.create({ date: { marginLeft: -20 } });

@@ -16,8 +16,9 @@ export function HeaderActions({ children, side = "right", circles = false }: Pro
   if (Platform.OS === "ios") return <Stack.Toolbar placement={side}>{children}</Stack.Toolbar>;
   return (
     <Stack.Toolbar
+      // The color of the menus. Without a color for the buttons, it is also a square behind each button.
       backgroundColor={colors.fill}
-      buttonContainerColor={circles ? colors.background : undefined}
+      buttonContainerColor={circles ? colors.background : "transparent"}
       placement={side}
       tintColor={colors.text}
     >

@@ -43,12 +43,12 @@ export function Button({ title, onPress, kind = "main", icon, image, look, busy 
       accessibilityState={{ busy, disabled: busy || disabled }}
       disabled={busy || disabled}
       onPress={onPress}
+      pale={disabled}
       style={[
         styles.button,
         { backgroundColor: background },
         border ? { borderColor: border, borderWidth: 1 } : null,
         kind === "plain" && styles.plain,
-        disabled && styles.disabled,
       ]}
       testID={title}
     >
@@ -79,6 +79,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   plain: { minHeight: 48 },
-  disabled: { opacity: 0.5 },
   title: { fontSize: Platform.OS === "ios" ? 17 : 16, fontWeight: weight.strong, textAlign: "center", flexShrink: 1 },
 });

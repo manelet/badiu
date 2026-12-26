@@ -18,10 +18,14 @@ export function DateField({ label, value, onChange }: Props) {
         {value ? (
           <>
             <DateInput label={label} onChange={(date) => onChange(toServerDate(date))} value={fromServerDate(value)} />
-            <Button kind="plain" onPress={() => onChange("")} title={t("removeDate")} />
+            <View style={styles.remove}>
+              <Button kind="plain" onPress={() => onChange("")} title={t("removeDate")} />
+            </View>
           </>
         ) : (
-          <Button icon="add" kind="plain" onPress={() => onChange(toServerDate(new Date()))} title={t("addDate")} />
+          <View style={styles.add}>
+            <Button icon="add" kind="plain" onPress={() => onChange(toServerDate(new Date()))} title={t("addDate")} />
+          </View>
         )}
       </View>
     </View>
@@ -30,4 +34,7 @@ export function DateField({ label, value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   line: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" },
+  // The space inside a plain button is not visible, so its text goes to the edge.
+  add: { marginLeft: -20 },
+  remove: { marginRight: -20 },
 });

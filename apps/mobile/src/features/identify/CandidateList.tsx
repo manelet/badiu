@@ -53,6 +53,7 @@ function CandidateCard({ candidate, isBest, isSaving, isDisabled, onPress }: Car
         accessibilityLabel={`${commonName}, ${scientificName}, ${confidence}`}
         accessibilityState={{ busy: isSaving, disabled: isDisabled }}
         disabled={isDisabled}
+        pale={false}
         onPress={onPress}
         style={styles.touch}
       >

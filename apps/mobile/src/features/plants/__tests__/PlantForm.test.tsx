@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from "expo-router/testing-library";
+import { act, fireEvent, screen, waitFor } from "expo-router/testing-library";
 import { Alert } from "react-native";
 
 import { press, startSignedIn, type } from "@/test/app";
@@ -40,6 +40,14 @@ it("asks for litres only when the plant is in a pot", async () => {
   await waitFor(() =>
     expect(sent(requests, "POST", PLANTS)[0]?.body).toMatchObject({ placement: "ground", potLitres: 0 }),
   );
+});
+
+it("saves that the rain does not reach the plant", async () => {
+  const { requests } = await startSignedIn(plantServer(), newPlant);
+  await type("Nom de la planta", "Alfàbrega");
+  await fireEvent(screen.getByRole("switch", { name: "Li toca la pluja" }), "valueChange", false);
+  await press("Desa");
+  await waitFor(() => expect(sent(requests, "POST", PLANTS)[0]?.body.rainExposed).toBe(false));
 });
 
 it("accepts '7,5' as 7.5 litres", async () => {

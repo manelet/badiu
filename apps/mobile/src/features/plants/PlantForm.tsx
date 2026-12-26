@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Platform, StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -7,9 +7,9 @@ import { Choice } from "@/components/Choice";
 import { DateField } from "@/components/DateField";
 import { Field, FieldGroup } from "@/components/Field";
 import { Message } from "@/components/Message";
+import { Toggle } from "@/components/Toggle";
 import type { PickedPhoto } from "@/features/photos/pick";
 import { t } from "@/i18n";
-import { useColors } from "@/theme";
 
 import { formatNumber, PLACEMENTS, SUNS } from "./labels";
 import type { Plant } from "./queries";
@@ -29,7 +29,6 @@ function parseLitres(text: string) {
 }
 
 export function PlantForm({ initial, photo, onSaved }: Props) {
-  const colors = useColors();
   const [nickname, setNickname] = useState(initial.nickname ?? "");
   const [scientificName, setScientificName] = useState(initial.scientificName ?? "");
   const [placement, setPlacement] = useState(initial.placement ?? "pot");
@@ -89,16 +88,7 @@ export function PlantForm({ initial, photo, onSaved }: Props) {
       <Card style={styles.card}>
         <Choice label={t("placement")} onChange={setPlacement} options={PLACEMENTS} value={placement} />
         <Choice label={t("sun")} onChange={setSun} options={SUNS} value={sun} />
-        <View style={styles.line}>
-          <Text style={[styles.text, { color: colors.text }]}>{t("rainExposed")}</Text>
-          <Switch
-            accessibilityLabel={t("rainExposed")}
-            onValueChange={setRainExposed}
-            thumbColor={Platform.OS === "android" ? (rainExposed ? colors.onAccent : colors.muted) : undefined}
-            trackColor={{ true: colors.accent, false: Platform.OS === "android" ? colors.fill : undefined }}
-            value={rainExposed}
-          />
-        </View>
+        <Toggle label={t("rainExposed")} onChange={setRainExposed} value={rainExposed} />
       </Card>
       {placement === "pot" ? (
         <FieldGroup>
@@ -123,8 +113,4 @@ export function PlantForm({ initial, photo, onSaved }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { gap: 16 },
-  line: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44 },
-  text: { fontSize: 17, lineHeight: 22, flexShrink: 1 },
-});
+const styles = StyleSheet.create({ card: { gap: 16 } });

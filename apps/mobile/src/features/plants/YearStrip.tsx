@@ -70,7 +70,8 @@ const styles = StyleSheet.create({
   period: { fontSize: 13, lineHeight: 17 },
   months: { flexGrow: 1, flexShrink: 1, flexDirection: "row" },
   month: { flex: 1, borderRadius: 9, alignItems: "center" },
-  part: { flex: 1 },
+  // Months that touch cover the fine line that Android leaves between two views.
+  part: { flex: 1, marginRight: -StyleSheet.hairlineWidth },
   letter: { fontSize: 12, lineHeight: 18, fontWeight: "500" },
   bar: { height: 12, borderRadius: 6, overflow: "hidden", flexBasis: "auto" },
 });
