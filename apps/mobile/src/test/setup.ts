@@ -18,6 +18,24 @@ beforeEach(() => mockKeychain.clear());
 
 jest.mock("expo", () => ({ ...jest.requireActual("expo"), reloadAppAsync: jest.fn() }));
 
+// The tests do not wait for animations: they run with "Reduce motion". The test library of the router uses this mock.
+jest.mock("react-native-reanimated/mock", () => {
+  const mock = jest.requireActual("react-native-reanimated/mock");
+  return { ...mock, useReducedMotion: jest.fn(() => true) };
+});
+
+// Jest does not have the native view of the zoom, and without that view the router does not draw the photo.
+jest.mock("@/components/ZoomLink", () => ({
+  ...jest.requireActual("@/components/ZoomLink"),
+  ZoomSource: ({ children }: { children: unknown }) => children,
+}));
+
+jest.mock("expo-haptics", () => ({
+  ...jest.requireActual("expo-haptics"),
+  notificationAsync: jest.fn(async () => {}),
+  selectionAsync: jest.fn(async () => {}),
+}));
+
 jest.mock("expo-network", () => ({ addNetworkStateListener: () => ({ remove() {} }) }));
 
 jest.mock("expo-location", () => ({
@@ -39,7 +57,10 @@ jest.mock("expo-image-manipulator", () => ({
   SaveFormat: { JPEG: "jpeg" },
   ImageManipulator: {
     manipulate(uri: string, { maxWidth = Infinity, maxHeight = Infinity } = {}) {
-      const [width, height] = uri.match(/(\d+)x(\d+)/)!.slice(1).map(Number);
+      const [width, height] = uri
+        .match(/(\d+)x(\d+)/)!
+        .slice(1)
+        .map(Number);
       const scale = Math.min(1, maxWidth / width, maxHeight / height);
       const size = { width: Math.round(width * scale), height: Math.round(height * scale) };
       const name = `${size.width}x${size.height}`;

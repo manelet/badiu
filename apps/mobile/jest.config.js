@@ -2,6 +2,8 @@ const preset = require("jest-expo/jest-preset");
 
 module.exports = {
   preset: "jest-expo",
+  // Without it, Reanimated looks for its native code and stops.
+  resolver: "react-native-reanimated/jest/resolver",
   setupFilesAfterEnv: ["<rootDir>/src/test/setup.ts"],
   moduleNameMapper: {
     "^@/assets/(.*)$": "<rootDir>/assets/$1",

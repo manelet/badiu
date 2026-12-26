@@ -3,6 +3,7 @@ import * as Location from "expo-location";
 import { Alert } from "react-native";
 
 import { press, startSignedIn, type } from "@/test/app";
+import { barTitle, nativeNames } from "@/test/native";
 import { list, user } from "@/test/server";
 
 const GARDENS = "GET /api/collections/gardens/records";
@@ -33,8 +34,17 @@ describe("start screen", () => {
 
   it("opens the only garden directly", async () => {
     await startSignedIn({ [GARDENS]: gardens(garden), [ONE]: () => ({ body: garden }), [PLANTS]: plants });
-    expect(await screen.findByRole("header", { name: "Terrat" })).toBeOnTheScreen();
+    await waitFor(() => expect(barTitle()).toBe("Terrat"));
     expect(screen).toHavePathname("/");
+  });
+
+  it("lets the owner of one garden edit it, add another one, and open the settings", async () => {
+    await startSignedIn({ [GARDENS]: gardens(garden), [ONE]: () => ({ body: garden }), [PLANTS]: plants });
+    await waitFor(() =>
+      expect(nativeNames()).toEqual(expect.arrayContaining(["Edita el jardí", "Afegeix un jardí", "Configuració"])),
+    );
+    await press("Afegeix un jardí");
+    expect(screen).toHavePathname("/gardens/new");
   });
 
   it("lists several gardens with their number of plants", async () => {
@@ -42,6 +52,8 @@ describe("start screen", () => {
     await startSignedIn({ [GARDENS]: gardens({ ...garden, expand }, { ...garden, id: "g2", name: "Hort" }) });
     expect(await screen.findByText("Badalona · Plantes: 2")).toBeOnTheScreen();
     expect(screen.getByText("Badalona · Plantes: 0")).toBeOnTheScreen();
+    await press("Hort, Badalona, Plantes: 0");
+    expect(screen).toHavePathname("/gardens/g2");
   });
 
   it("shows the error and tries again", async () => {
@@ -91,14 +103,18 @@ it("creates a garden from a searched town after location permission is denied", 
   await press("Cerca");
   await press("Badalona, Catalunya");
   await press("Desa");
-  await waitFor(() => expect(requests.find((request) => request.path.endsWith("gardens/records") && request.method === "POST")?.body).toEqual({
-    owner: user.id,
-    name: "Terrat",
-    latitude: 41.45,
-    longitude: 2.25,
-    placeName: "Badalona",
-    timezone: "Europe/Madrid",
-  }));
+  await waitFor(() =>
+    expect(
+      requests.find((request) => request.path.endsWith("gardens/records") && request.method === "POST")?.body,
+    ).toEqual({
+      owner: user.id,
+      name: "Terrat",
+      latitude: 41.45,
+      longitude: 2.25,
+      placeName: "Badalona",
+      timezone: "Europe/Madrid",
+    }),
+  );
   await waitFor(() => expect(screen).toHavePathname("/"));
 });
 
@@ -128,7 +144,12 @@ it("needs a name and a place before saving", async () => {
 it("changes only the name and keeps the place", async () => {
   const PATCH = `PATCH /api/collections/gardens/records/${garden.id}`;
   const { requests } = await startSignedIn(
-    { [GARDENS]: gardens(garden), [ONE]: () => ({ body: garden }), [PLANTS]: plants, [PATCH]: () => ({ body: garden }) },
+    {
+      [GARDENS]: gardens(garden),
+      [ONE]: () => ({ body: garden }),
+      [PLANTS]: plants,
+      [PATCH]: () => ({ body: garden }),
+    },
     `/gardens/${garden.id}/edit`,
   );
   await type("Nom del jardí", "Pati");
@@ -146,7 +167,12 @@ it("warns that deleting a garden also deletes its plants and photos", async () =
   const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   const DELETE = `DELETE /api/collections/gardens/records/${garden.id}`;
   const { requests, routes } = await startSignedIn(
-    { [GARDENS]: gardens(garden), [ONE]: () => ({ body: garden }), [PLANTS]: plants, [DELETE]: () => ({ status: 204 }) },
+    {
+      [GARDENS]: gardens(garden),
+      [ONE]: () => ({ body: garden }),
+      [PLANTS]: plants,
+      [DELETE]: () => ({ status: 204 }),
+    },
     `/gardens/${garden.id}/edit`,
   );
   await press("Esborra el jardí");

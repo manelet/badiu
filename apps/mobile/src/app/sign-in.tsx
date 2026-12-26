@@ -1,81 +1,57 @@
-import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { ClientResponseError } from "pocketbase";
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
-import { Field } from "@/components/Field";
-import { FormScreen } from "@/components/FormScreen";
-import { LanguageChoice } from "@/components/LanguageChoice";
-import { Message } from "@/components/Message";
-import { requestPasswordReset, signIn } from "@/features/auth/api";
+import { Light } from "@/components/Light";
+import { StartPlant } from "@/components/StartPlant";
+import { LanguageMenu } from "@/features/auth/LanguageMenu";
 import { ProviderButtons } from "@/features/auth/ProviderButtons";
 import { t } from "@/i18n";
-import { useColors } from "@/theme";
+import { useColors, weight } from "@/theme";
 
 export default function SignIn() {
   const colors = useColors();
   const router = useRouter();
-  const { top } = useSafeAreaInsets();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [resetMessage, setResetMessage] = useState("");
-  const enter = useMutation({ mutationFn: () => signIn(email, password) });
-  const reset = useMutation({
-    mutationFn: () => requestPasswordReset(email),
-    onSuccess: () => setResetMessage(t("resetSent")),
-  });
-
-  const wrongPassword = enter.error instanceof ClientResponseError && enter.error.status === 400;
-
-  function forgotPassword() {
-    enter.reset();
-    if (email.trim()) reset.mutate();
-    else setResetMessage(t("resetNeedsEmail"));
-  }
+  const { top, bottom } = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
 
   return (
-    <FormScreen>
-      <View style={[styles.header, { paddingTop: top + 40 }]}>
-        <Text style={[styles.name, { color: colors.accent }]}>{t("appName")}</Text>
-        <Text style={[styles.tagline, { color: colors.muted }]}>{t("tagline")}</Text>
+    <ScrollView
+      alwaysBounceVertical={false}
+      contentContainerStyle={[styles.page, { paddingTop: top + 6, paddingBottom: bottom + 8 }]}
+      contentInsetAdjustmentBehavior="never"
+      style={{ backgroundColor: colors.background }}
+    >
+      <Light strength="strong" />
+      <View style={styles.bar}>
+        <LanguageMenu />
       </View>
-      <Field
-        label={t("email")}
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoComplete="email"
-        autoCorrect={false}
-        keyboardType="email-address"
-      />
-      <Field
-        label={t("password")}
-        value={password}
-        onChangeText={setPassword}
-        autoCapitalize="none"
-        autoComplete="current-password"
-        secureTextEntry
-      />
-      <Message error={wrongPassword ? t("wrongPassword") : (enter.error ?? reset.error)} text={resetMessage} />
-      <Button
-        title={t("signIn")}
-        busy={enter.isPending}
-        disabled={!email.trim() || !password}
-        onPress={() => enter.mutate()}
-      />
-      <ProviderButtons onNeedsInvite={() => router.push({ pathname: "/sign-up", params: { needsInvite: "1" } })} />
-      <Button kind="plain" title={t("signUp")} onPress={() => router.push("/sign-up")} />
-      <Button kind="plain" title={t("forgotPassword")} busy={reset.isPending} onPress={forgotPassword} />
-      <LanguageChoice />
-    </FormScreen>
+      <View style={styles.brand}>
+        <StartPlant size={Math.min(236, height * 0.28)} />
+        <Animated.View entering={FadeIn.duration(500).delay(300)} style={styles.texts}>
+          <Text accessibilityRole="header" style={[styles.name, { color: colors.text }]}>
+            {t("appName")}
+          </Text>
+          <Text style={[styles.tagline, { color: colors.muted }]}>{t("tagline")}</Text>
+        </Animated.View>
+      </View>
+      <View style={styles.actions}>
+        <ProviderButtons onNeedsInvite={() => router.push({ pathname: "/sign-up", params: { needsInvite: "1" } })} />
+        <Button icon="mail" kind="soft" onPress={() => router.push("/email")} title={t("withEmail")} />
+        <Button kind="plain" onPress={() => router.push("/sign-up")} title={t("signUp")} />
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 4, paddingBottom: 12 },
-  name: { fontSize: 44, fontWeight: "700" },
-  tagline: { fontSize: 17 },
+  page: { flexGrow: 1 },
+  bar: { flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: 16 },
+  brand: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 8 },
+  texts: { alignItems: "center", gap: 4, marginTop: 6 },
+  name: { fontSize: 50, lineHeight: 56, fontWeight: weight.title === "700" ? "700" : "500", letterSpacing: -1.7 },
+  tagline: { fontSize: 17, lineHeight: 23, textAlign: "center" },
+  actions: { gap: 10, paddingHorizontal: 24 },
 });

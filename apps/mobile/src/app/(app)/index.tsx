@@ -1,14 +1,13 @@
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
+import { barIcons } from "@/components/barIcons";
 import { Button } from "@/components/Button";
-import { LanguageChoice } from "@/components/LanguageChoice";
-import { Message } from "@/components/Message";
+import { EmptyState } from "@/components/EmptyState";
+import { HeaderActions } from "@/components/HeaderActions";
 import { Page } from "@/components/Page";
 import { QueryState } from "@/components/QueryState";
-import { Row } from "@/components/Row";
-import { Title } from "@/components/Title";
-import { signOut } from "@/features/auth/api";
+import { GardenCard } from "@/features/gardens/GardenCard";
 import { GardenView } from "@/features/gardens/GardenView";
 import { useGardens } from "@/features/gardens/queries";
 import { t } from "@/i18n";
@@ -17,44 +16,48 @@ import { queryClient } from "@/lib/queryClient";
 export default function Home() {
   const router = useRouter();
   const gardens = useGardens();
+  const { data } = gardens;
   const addGarden = () => router.push("/gardens/new");
 
-  return (
-    <Page onRefresh={() => queryClient.refetchQueries({ type: "active" })}>
-      <Content gardens={gardens} onAdd={addGarden} />
-      <View style={styles.footer}>
-        {gardens.data?.length ? <Button kind="plain" title={t("newGarden")} onPress={addGarden} /> : null}
-        <LanguageChoice />
-        <Button kind="plain" title={t("signOut")} onPress={signOut} />
-      </View>
-    </Page>
-  );
-}
-
-function Content({ gardens, onAdd }: { gardens: ReturnType<typeof useGardens>; onAdd: () => void }) {
-  const router = useRouter();
-  if (gardens.data?.length === 1) return <GardenView gardenId={gardens.data[0].id} />;
+  // With only one garden, the list has no use.
+  if (data?.length === 1) return <GardenView gardenId={data[0].id} isHome />;
 
   return (
     <>
-      <Title title={t("myGardens")} />
-      {!gardens.data ? <QueryState query={gardens} /> : null}
-      {gardens.data?.length === 0 ? (
-        <>
-          <Message text={t("noGardens")} />
-          <Button title={t("firstGarden")} onPress={onAdd} />
-        </>
-      ) : null}
-      {gardens.data?.map((garden) => (
-        <Row
-          key={garden.id}
-          title={garden.name}
-          subtitle={`${garden.placeName} · ${t("plantCount", { count: garden.plantCount })}`}
-          onPress={() => router.push({ pathname: "/gardens/[gardenId]", params: { gardenId: garden.id } })}
+      <Page
+        light={data?.length === 0 ? "strong" : "quiet"}
+        onRefresh={() => queryClient.refetchQueries({ type: "active" })}
+      >
+        {!data ? <QueryState query={gardens} /> : null}
+        {data?.length === 0 ? (
+          <EmptyState text={t("noGardens")}>
+            <Button icon="add" onPress={addGarden} title={t("firstGarden")} />
+          </EmptyState>
+        ) : null}
+        {data?.length ? (
+          <View style={styles.list}>
+            {data.map((garden) => (
+              <GardenCard garden={garden} key={garden.id} />
+            ))}
+          </View>
+        ) : null}
+      </Page>
+      <Stack.Title large>{t("myGardens")}</Stack.Title>
+      <HeaderActions>
+        <Stack.Toolbar.Button
+          accessibilityLabel={t("newGarden")}
+          hidden={!data?.length}
+          icon={barIcons.add}
+          onPress={addGarden}
         />
-      ))}
+        <Stack.Toolbar.Button
+          accessibilityLabel={t("settings")}
+          icon={barIcons.person}
+          onPress={() => router.push("/settings")}
+        />
+      </HeaderActions>
     </>
   );
 }
 
-const styles = StyleSheet.create({ footer: { marginTop: 12, gap: 4 } });
+const styles = StyleSheet.create({ list: { gap: 16, paddingHorizontal: 16, paddingTop: 18 } });
