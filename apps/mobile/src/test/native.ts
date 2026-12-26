@@ -6,6 +6,7 @@ type Item = {
   onPress?: () => void;
   state?: string;
   disabled?: boolean;
+  hidden?: boolean;
   menu?: { items: Item[] };
   items?: Item[];
 };
@@ -17,7 +18,7 @@ const all = (test: (props: Record<string, any>) => boolean) => screen.container.
 
 function barItems(): Item[] {
   const flat = (items: Item[] = []): Item[] =>
-    items.flatMap((item) => [item, ...flat(item.menu?.items), ...flat(item.items)]);
+    items.filter((item) => !item.hidden).flatMap((item) => [item, ...flat(item.menu?.items), ...flat(item.items)]);
   return all((props) => props.headerRightBarButtonItems || props.headerLeftBarButtonItems).flatMap(({ props }) => [
     ...flat(props.headerLeftBarButtonItems),
     ...flat(props.headerRightBarButtonItems),
@@ -46,6 +47,9 @@ export function nativeAction(name: string | RegExp): (() => void) | undefined {
   const [option] = all((props) => props.onButtonPress && isIt(props.label));
   if (option) return () => option.props.onButtonPress({ nativeEvent: {} });
 
+  const [toggle] = all((props) => props.onIsOnChange && isIt(props.label));
+  if (toggle) return () => toggle.props.onIsOnChange({ nativeEvent: { isOn: !toggle.props.isOn } });
+
   const control = segments().find(({ options }) => options.some(isIt));
   if (control) {
     const selection = control.options.findIndex(isIt);
@@ -66,4 +70,9 @@ export function nativeNames() {
 export function chosen(label: string) {
   const control = segments().find((one) => one.label === label);
   return control?.options[control.props.selection];
+}
+
+/** The title in the bar of the screen on top. */
+export function barTitle() {
+  return all((props) => props.title !== undefined && props.largeTitle !== undefined).at(-1)?.props.title;
 }

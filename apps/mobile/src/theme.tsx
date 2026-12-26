@@ -64,19 +64,23 @@ export function useDark() {
   return useColorScheme() === "dark";
 }
 
-export function useColors(): Colors {
+/** The colors of the surface below the component, or those of a given surface. */
+export function useColors(surface?: "page" | "sheet"): Colors {
   const isDark = useDark();
   const inSheet = use(SheetContext);
   const colors = isDark ? dark : light;
-  return inSheet ? { ...colors, ...onSheet[isDark ? "dark" : "light"] } : colors;
+  return (surface ? surface === "sheet" : inSheet) ? { ...colors, ...onSheet[isDark ? "dark" : "light"] } : colors;
 }
 
 /** The colors for the bars and the space between screens, which the system draws. */
 export function useNavigationTheme() {
   const isDark = useDark();
-  const { accent, background, border, card, danger, text } = useColors();
+  const { accent, background, border, danger, text } = useColors("page");
   const base = isDark ? DarkTheme : DefaultTheme;
-  return { ...base, colors: { ...base.colors, primary: accent, background, border, card, notification: danger, text } };
+  return {
+    ...base,
+    colors: { ...base.colors, primary: accent, background, card: background, border, notification: danger, text },
+  };
 }
 
 /** The weight of the letters: iOS uses strong titles, and Android uses light ones. */
