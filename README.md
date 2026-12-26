@@ -4,9 +4,11 @@ An iOS and Android app to look after the plants of a patio or a garden. In Badal
 
 | Folder | Contents |
 |---|---|
-| `app/` | The app: Expo SDK 58, expo-router, TanStack Query |
-| `server/` | The server: PocketBase 0.43.3 with JavaScript hooks. It has the data, the photos, and the calls to the Claude API |
+| `apps/mobile/` | The app: Expo SDK 58, expo-router, TanStack Query |
+| `apps/server/` | The server: PocketBase 0.43.3 with JavaScript hooks. It has the data, the photos, and the calls to the Claude API |
 | `docs/superpowers/` | The design and the plans |
+
+This is a pnpm monorepo. A new application or service is a new folder in `apps/` with its own `package.json`. Code that two of them share goes in `packages/`.
 
 ## Run it on this computer
 
@@ -14,13 +16,13 @@ You need Node.js 24, pnpm, and Xcode or Android Studio.
 
 ```sh
 pnpm install
-cp server/.env.example server/.env   # add the Anthropic key
-pnpm server                          # http://localhost:8190, admin page at /_/
-cd app && pnpm ios                   # or: pnpm android
+cp apps/server/.env.example apps/server/.env   # add the Anthropic key
+pnpm server                                    # http://localhost:8190, admin page at /_/
+cd apps/mobile && pnpm ios                     # or: pnpm android
 ```
 
-- The first build of the app takes some minutes. Then `pnpm start` is sufficient, except after a change of native packages.
-- The first start opens a page to create the administrator. The data is in `server/pb_data`. Restart the server after a change in `pb_hooks`.
+- The first build of the app takes some minutes. Then `pnpm mobile` in the root is sufficient, except after a change of native packages.
+- The first start opens a page to create the administrator. The data is in `apps/server/pb_data`. Restart the server after a change in `pb_hooks`.
 - For an Android emulator, first run `adb reverse tcp:8190 tcp:8190`.
 - A phone on the same Wi-Fi finds the server on the computer that runs Metro.
 
@@ -32,7 +34,7 @@ pnpm test
 
 ## Put the server on Coolify
 
-1. Create an application from this repository. Build pack: **Dockerfile**. Base Directory: `/server`. Ports Exposes: `8090`. Domain: `https://<server>`.
+1. Create an application from this repository. Build pack: **Dockerfile**. Base Directory: `/apps/server`. Ports Exposes: `8090`. Domain: `https://<server>`.
 2. Add a **Volume Mount** with the destination path `/pb/pb_data`. Without it, each deployment deletes all data.
 3. Set the container name to **Consistent name (no rolling updates)**. Two PocketBase processes must not use the same database. Each deployment stops the server for some seconds.
 4. Leave the health check of the dashboard off. The Dockerfile has one.
@@ -50,7 +52,7 @@ pnpm test
    - **Backups:** every day (`0 4 * * *`), 7 copies. Use S3 storage if you have it, so that a copy exists outside the server.
 8. Deploy again and make sure that the administrator can still sign in. This proves that the volume works.
 
-To restore a backup on this computer, unzip it into `server/pb_data` and run `pnpm server`.
+To restore a backup on this computer, unzip it into `apps/server/pb_data` and run `pnpm server`.
 
 ## Google and Apple sign-in
 
@@ -68,7 +70,7 @@ You need an Expo account, and a paid Apple Developer account for iPhones.
 
 ```sh
 npm install -g eas-cli
-cd app && eas init
+cd apps/mobile && eas init
 eas env:set --name EXPO_PUBLIC_PB_URL --value https://<server> --environment production --visibility plaintext
 eas build --profile phones --platform android              # gives a link to an APK
 eas build --profile phones --platform ios --auto-submit    # sends the app to TestFlight

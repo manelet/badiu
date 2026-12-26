@@ -76,7 +76,7 @@ Shared gardens, a web app, payments or advertisements, sensors and automatic irr
 
 - The app reads and writes gardens, plants, and photos directly through the PocketBase SDK. Access rules protect the data.
 - Everything that needs a secret key or a calculation is a `/api/badiu/*` route or a scheduled job.
-- Repository: `app/` (Expo) and `server/` (PocketBase), one pnpm workspace.
+- Repository: one pnpm monorepo. `apps/mobile` (Expo) and `apps/server` (PocketBase) now, and later the marketing page and other services in `apps/`. Code that two of them share goes in `packages/`.
 
 ## Data model
 

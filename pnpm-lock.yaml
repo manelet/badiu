@@ -166,7 +166,7 @@ importers:
 
   .: {}
 
-  app:
+  apps/mobile:
     dependencies:
       '@react-native-community/datetimepicker':
         specifier: 9.2.1
@@ -278,7 +278,7 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
-  server:
+  apps/server:
     devDependencies:
       '@types/node':
         specifier: ^22.20.8

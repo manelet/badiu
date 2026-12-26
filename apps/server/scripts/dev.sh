@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts the local server. Reads secrets from server/.env when it exists.
+# Starts the local server. Reads secrets from apps/server/.env when it exists.
 set -eu
 cd "$(dirname "$0")/.."
 sh scripts/get-pocketbase.sh .bin

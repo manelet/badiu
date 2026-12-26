@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "@badiu/server",
   "private": true,
   "scripts": {
     "setup": "sh scripts/get-pocketbase.sh .bin",

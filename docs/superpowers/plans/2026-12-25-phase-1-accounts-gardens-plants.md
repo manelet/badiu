@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-25-badiu-design.md`. Field lists and access rules are in its "Data model" section; copy them exactly.
 
+> **Folders moved on 2026-12-26:** `app/` is now `apps/mobile/`, and `server/` is now `apps/server/`. Tasks 1 to 8 keep the old names.
+
 ## Global Constraints
 
 - Create the app with `--template default@sdk-58`. Add Expo packages only with `npx expo install`.
@@ -386,10 +388,10 @@ it("opens sign-up with a message when a new user has no invite code") // invalid
 Needs the owner: access to their Coolify server, a private Git repository that Coolify can read, a host name that points to the server, an Expo account, an Apple Developer account, a Google Cloud project, and an Anthropic API key. Do not create accounts or paid resources without the owner's confirmation.
 
 **Files:**
-- Create: `server/Dockerfile`, `server/.dockerignore`, `app/eas.json`, `README.md`
+- Create: `apps/server/Dockerfile`, `apps/server/.dockerignore`, `apps/mobile/eas.json`, `README.md`
 
 - [ ] **Step 1: Write the Dockerfile.** Alpine, PocketBase 0.43.3 through `get-pocketbase.sh`, `pb_hooks` and `pb_migrations` copied in, data in `/pb/pb_data`, command `serve --http=0.0.0.0:8090`, and a `HEALTHCHECK` that calls `/api/health` with `wget`. Run `docker build` and `docker run`. Expected: the container becomes `healthy`.
-- [ ] **Step 2: Create the application in Coolify.** Build pack Dockerfile, Base Directory `/server`, Ports Exposes `8090`, domain `https://<server>`, and a Volume Mount with Destination Path `/pb/pb_data`. Runtime variables: `ANTHROPIC_API_KEY`, `BADIU_INVITE_CODE`. Leave the dashboard health check off, because it replaces the one in the Dockerfile.
+- [ ] **Step 2: Create the application in Coolify.** Build pack Dockerfile, Base Directory `/apps/server`, Ports Exposes `8090`, domain `https://<server>`, and a Volume Mount with Destination Path `/pb/pb_data`. Runtime variables: `ANTHROPIC_API_KEY`, `BADIU_INVITE_CODE`. Leave the dashboard health check off, because it replaces the one in the Dockerfile.
 - [ ] **Step 3: Turn off rolling updates.** Set Container naming to "Consistent name (no rolling updates)". By default, Coolify runs the old and the new container together during an update, and two PocketBase processes must not use the same SQLite files. The cost is an interruption of a few seconds for each deployment.
 - [ ] **Step 4: Check that the data survives.** Deploy, create a user, and deploy again. Expected: the user still exists, and only one container used the volume at any time.
 - [ ] **Step 5: Set up PocketBase in its admin page:** superuser, SMTP for password reset, a daily backup that keeps 7 copies, and rate limits for the auth routes. Set the trusted proxy header to `X-Forwarded-For`; otherwise all users share the address of the Coolify proxy and one rate limit. If the owner has S3 storage, send the backups there, so a copy exists outside the server.

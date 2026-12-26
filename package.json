@@ -3,7 +3,8 @@
   "private": true,
   "packageManager": "pnpm@12.5.1",
   "scripts": {
-    "server": "pnpm --filter server dev",
+    "mobile": "pnpm --filter @badiu/mobile start",
+    "server": "pnpm --filter @badiu/server dev",
     "test": "pnpm -r test"
   }
 }
